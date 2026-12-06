@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111516">
 <link rel="icon" href="data:,">
-<title>地球到火星 · 霍曼转移轨道 | GenWorld</title>
+<title>地球到火星 · 椭圆轨道上的近霍曼转移 | GenWorld</title>
 <style>
 :root{color-scheme:dark;--bg:#101415;--paper:#171c1d;--line:#394041;--ink:#f3eee2;--muted:#bdc2b9;--earth:#85d7d5;--mars:#f39469;--flight:#f6d480;--mono:Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--earth);text-underline-offset:4px}button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--flight);outline-offset:4px}::selection{color:#161711;background:var(--flight)}
@@ -14,6 +14,7 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
 .work{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}.chart{min-width:0;background:#101617;display:flex;flex-direction:column;border-right:1px solid var(--line)}
 .chart-head,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px clamp(13px,2vw,28px)}.chart-head{font-size:13px;color:var(--muted);border-bottom:1px solid #283032}.chart-head strong{color:var(--ink)}.chart-head output{font:15px var(--mono);color:var(--flight)}#diagram{width:100%;height:clamp(300px,52vh,580px);display:block;margin:auto}#diagram text{font:600 14px "Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#101617;stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}#diagram .dim{fill:#b0b8af;font:12px var(--mono)}
 .legend{justify-content:center;gap:clamp(10px,2vw,26px);color:var(--muted);font-size:12px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:19px;border-top:2px solid var(--earth)}.legend .mars{border-color:var(--mars);border-top-style:dashed}.legend .flight{border-color:var(--flight);border-width:3px}
+.apsides{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap;padding:5px 12px 10px;color:var(--muted);font-size:12px}.apsides [role=group]{display:flex;align-items:center;gap:4px}.apsides button{font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}.apsides button[aria-pressed=true]{border-color:currentColor;color:var(--ink)}.apsides output{font:13px var(--mono)}#apsisMarks text{fill:currentColor}
 .console{border-top:1px solid var(--line);padding:12px clamp(13px,2vw,28px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:#171c1d}.console button,.mode button{border-radius:6px;border:1px solid #505854;background:none;min-height:36px;padding:4px 12px;font-size:13px}.console #play{color:#181710;background:var(--flight);border-color:var(--flight);font-weight:700;min-width:72px}.console button:hover,.mode button:hover{border-color:var(--flight)}.console input{accent-color:var(--flight);width:100%;margin:0;cursor:pointer}
 .guide{padding:clamp(16px,2.3vw,34px);display:flex;flex-direction:column;align-items:stretch;min-width:0}.guide h2{margin:0;font-size:clamp(21px,2vw,30px);line-height:1.35}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 22px}.steps button{display:grid;justify-items:start;gap:3px;border:none;border-bottom:2px solid var(--line);background:none;padding:3px 0 8px;font-size:13px;color:var(--muted)}.steps button small{font:12px var(--mono)}.steps button[aria-pressed=true]{border-color:var(--flight);color:var(--flight)}.steps button:hover{color:var(--ink)}.guide p{color:var(--muted);margin:9px 0 13px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 15px;padding:13px 0;border-block:1px solid var(--line)}.numbers dt{font-size:12px;color:var(--muted)}.numbers dd{margin:2px 0 0;font:clamp(15px,1.55vw,22px) var(--mono);color:var(--ink)}.numbers .gap{color:var(--mars)}fieldset{min-width:0;border:0;padding:0;margin:0}legend{padding:0;margin-bottom:7px;font-weight:650}.mode{display:flex;gap:6px;flex-wrap:wrap}.mode button[aria-pressed=true]{background:#283a37;border-color:#648981;color:#b7efde}#result{font-size:13px;margin:8px 0 0}.context{margin:18px 0 0;color:var(--muted);font-size:13px}.context summary{cursor:pointer;color:var(--ink)}.context p{max-width:75ch;margin:8px 0}
 @media(max-width:800px){.intro{display:block}.intro p{margin-top:6px}.work{grid-template-columns:1fr}.chart{border-right:none;border-bottom:1px solid var(--line)}#diagram{height:clamp(270px,69vw,460px)}.guide{padding:16px 18px 20px}.steps{margin-bottom:13px}.numbers{margin:5px 0 13px}.context{margin-top:12px}}@media(max-width:400px){header small{font-size:11px}.console{gap:9px}.chart-head,.legend{padding:9px 12px}.intro p{font-size:13px}main{padding-top:16px}}
@@ -23,10 +24,10 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
 <body>
 <header><a href="../" id="back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车展区</a><nav aria-label="轨道展区" style="display:flex;gap:14px;align-items:center"><small aria-current="page">二维原理图</small><a href="./space/" id="space">三维轨道馆</a></nav></header>
 <main>
-  <div class="intro"><h1>地球到火星：霍曼转移轨道</h1><p>飞船该瞄准现在的火星，还是约 259 天后的火星？</p></div>
+  <div class="intro"><h1>地球到火星：近霍曼转移</h1><p>飞船该瞄准现在的火星，还是抵达时的火星？</p></div>
   <div class="work">
     <section class="chart" aria-label="交互轨道图">
-      <div class="chart-head"><strong>日心俯视 · 理想圆轨道</strong><output id="clock" aria-live="off">第 0 / 259 天</output></div>
+      <div class="chart-head"><strong>行星椭圆 · 黄道面俯视</strong><output id="clock" aria-live="off">—</output></div>
       <svg id="diagram" viewBox="0 0 640 520" role="img" aria-labelledby="mapTitle mapDesc">
         <title id="mapTitle">地球、火星与转移飞船的位置</title><desc id="mapDesc">以太阳为焦点，飞船沿半椭圆从地球内轨道飞向火星外轨道。</desc>
         <defs>
@@ -36,21 +37,27 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
         </defs>
         <rect x="12" y="4" width="616" height="507" rx="6" fill="url(#grid)"/>
         <g stroke="#54615b" stroke-width="1" opacity=".5"><path d="M76 260H564M320 21V498" stroke-dasharray="2 6"/></g>
-        <g id="orbits" fill="none"><circle id="earthOrbit" cx="320" cy="260" stroke="#85d7d5" stroke-width="1.6"/><circle id="marsOrbit" cx="320" cy="260" stroke="#f39469" stroke-width="1.8" stroke-dasharray="6 4"/>
+        <g id="orbits" fill="none"><path id="earthOrbit" stroke="#85d7d5" stroke-width="1.6"/><path id="marsOrbit" stroke="#f39469" stroke-width="1.8" stroke-dasharray="6 4"/>
           <path id="course" stroke="#f6d480" stroke-width="3" stroke-opacity=".6"/><path id="flown" stroke="#ffe3a1" stroke-width="4"/>
         </g>
+        <g id="apsisMarks"><path id="apsesLine" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="2 5"/>
+          <g id="peri"><circle r="4" fill="currentColor"/><text y="17" class="dim">近日点</text></g>
+          <g id="aphelion"><circle r="4" fill="#101617" stroke="currentColor"/><text y="17" class="dim">远日点</text></g>
+        </g>
         <g id="phase" fill="none" stroke="#adbaae"><path id="rays" stroke-dasharray="3 5"/><path id="arc"/></g>
-        <text id="angle" x="379" y="238" class="dim"></text>
-        <circle cx="320" cy="260" r="15" fill="none" stroke="#bc9859" opacity=".45"/><circle cx="320" cy="260" r="10" fill="url(#sunlight)"/><text x="320" y="294" text-anchor="middle">太阳</text>
-        <g id="target"><circle r="8" stroke="#f6d480" fill="none" stroke-dasharray="2 3"/><text x="0" y="27" text-anchor="middle" class="dim">远日点</text></g>
+        <text id="angle" text-anchor="middle" class="dim"></text>
+        <circle cx="320" cy="260" r="15" fill="none" stroke="#bc9859" opacity=".45"/><circle cx="320" cy="260" r="10" fill="url(#sunlight)"/><text x="320" y="237" text-anchor="middle">太阳 · 焦点</text>
+        <g id="target"><circle r="8" stroke="#f6d480" fill="none" stroke-dasharray="2 3"/><text y="26" text-anchor="middle" class="dim">飞船远日点</text></g>
         <path id="miss" stroke="#ed986f" stroke-width="1.8" fill="none" stroke-dasharray="4 5"/>
-        <g id="earth"><circle r="8" fill="#85d7d5" stroke="#122d30" stroke-width="2"/><text x="14" y="18">地球</text></g>
+        <g id="earth"><circle r="8" fill="#85d7d5" stroke="#122d30" stroke-width="2"/><text x="-14" y="16" text-anchor="end">地球</text></g>
         <g id="mars"><circle r="8" fill="#f39469" stroke="#3f241d" stroke-width="2"/><text x="12" y="-11">火星</text></g>
         <g id="ship"><circle r="11" fill="none" stroke="#ffe9ae" opacity=".9"/><text x="-13" y="-14" text-anchor="end" style="fill:#ffe6a5">飞船</text><path d="m0-6 5 9-5-2-5 2z" fill="#fff0bc" stroke="#4c4027"/></g>
         <path id="burn" fill="none" stroke="#f6d480" stroke-width="2.8" marker-end="url(#arrow)"/>
         <g transform="translate(22 485)"><path d="M0-3V3M0 0H70M70-3V3" fill="none" stroke="#82928a"/><text x="0" y="-9" class="dim">0.5 AU</text></g>
       </svg>
       <div class="legend" aria-label="图例"><span><i></i>地球轨道</span><span><i class="mars"></i>火星轨道</span><span><i class="flight"></i>飞船转移弧</span></div>
+      <div class="apsides"><div role="group" aria-label="标示哪颗行星的近日点与远日点"><span>近 / 远日点</span><button type="button" data-apsis="earth" aria-pressed="false">地球</button><button type="button" data-apsis="mars" aria-pressed="true">火星</button></div>
+        <output id="apsisRead" aria-label="所选行星近日点与远日点的日心距离">—</output></div>
       <div class="console"><button type="button" id="play">播放</button><input id="progress" type="range" min="0" max="1000" step="1" value="0" aria-label="飞行时间"><button type="button" id="reset">回到起点</button></div>
     </section>
     <section class="guide" aria-label="分阶段讲解与发射实验">
@@ -60,61 +67,87 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
       </nav>
       <h2 id="heading">让火星先走一段</h2><p id="explain"></p>
       <dl class="numbers"><div><dt>飞船日心速度</dt><dd id="speed">—</dd></div><div><dt>飞船与火星相距</dt><dd class="gap" id="gap">—</dd></div></dl>
-      <fieldset><legend>只改变发射时机</legend>
-        <div class="mode"><button type="button" id="window" aria-pressed="true">火星领先 44.3°</button><button type="button" id="aligned" aria-pressed="false">两星同向 0°</button></div>
+      <fieldset><legend>只改变火星的出发相位</legend>
+        <div class="mode"><button type="button" id="window" aria-pressed="true">会合相位</button><button type="button" id="aligned" aria-pressed="false">两星同向 0°</button></div>
         <p id="result"></p>
       </fieldset>
     </section>
   </div>
   <details class="context"><summary>为什么这样转移？模型省略了什么？</summary>
-    <p>转移椭圆在出发和抵达时分别与两条圆轨道相切。两次变速都沿切线，不浪费速度去改变方向；中间依靠太阳引力滑行，不需持续推力。在这里的共面圆轨道、两次瞬时变速条件下，它节省速度增量，但不是最快的路线。</p>
-    <p>图中距离按天文单位（AU）成比例，天体和飞船符号放大。忽略行星轨道偏心、倾角、行星引力和中途修正；第二次变速指匹配火星的<strong>日心</strong>公转速度，不是着陆或绕火制动。本图不是天问一号或某次任务的实际航迹。参考：<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA《Basics of Space Flight》轨道与航迹</a>。</p>
+    <p>飞船出发时已经随地球绕太阳运动，只需改变速度，把转移弧的远端抬到火星轨道；中途靠太阳引力滑行，不需要持续推力。严格的霍曼转移假设两颗行星沿共面圆轨道运行，飞船在两端切向变速以节省速度增量，并非求最快。本例中行星轨道偏心、火星轨道还有倾角，因此是近霍曼示例，不保证两端相切或最优。参考：<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础</a>。</p>
+    <p>本图与三维馆共用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，以地月质心近似地球。图形是黄道面正投影，未夸大偏心率；AU 读数为空间距离，天体符号已放大。只为演示设定出发相位，使飞船可在火星升交点会合，不是某天的星历或真实任务航迹。抵达变速指匹配日心速度，不是绕火捕获。</p>
   </details>
 </main>
 <script type="module">
-import { atFraction, transfer as T } from '../transfer-math.js';
+import { systems, sample, flight, distance } from './space/orbits.js?phase=2';
 const $ = id => document.getElementById(id), stages = [...document.querySelectorAll('[data-stage]')];
-const leadDeg = (T.lead*180/Math.PI).toFixed(1), total = Math.round(T.flightDays);
-const points = Array.from({length:181},(_,i)=>atFraction(i/180).ship);
-const unit=140, xy=p=>[320+unit*p.x,260-unit*p.y], coord=p=>xy(p).map(v=>v.toFixed(2)).join(' ');
+const system=systems.elliptic, total=Math.round(system.days), tau=2*Math.PI;
+const start=flight(system,0), end=flight(system,1), alignedStart=flight(system,0,true);
+const lon=p=>Math.atan2(p[1],p[0]), delta=lon(start.mars.p)-lon(start.earth.p);
+const lead=Math.atan2(Math.sin(delta),Math.cos(delta)), leadDeg=(lead*180/Math.PI).toFixed(1);
+const points=Array.from({length:181},(_,i)=>flight(system,i/180).ship.p);
+const unit=140, xy=p=>[320+unit*p[0],260-unit*p[1]], coord=p=>xy(p).map(v=>v.toFixed(2)).join(' ');
 const trace=ps=>ps.map((p,i)=>(i?'L':'M')+coord(p)).join(' '), place=(el,p)=>el.setAttribute('transform',`translate(${coord(p)})`);
-$('earthOrbit').setAttribute('r',unit*T.r1); $('marsOrbit').setAttribute('r',unit*T.r2);
+for(const id of ['earth','mars']){
+  const orbit=Array.from({length:360},(_,i)=>sample(system[id],tau*i/360));
+  $(id+'Orbit').setAttribute('d',trace(orbit)+'Z');
+}
 $('course').setAttribute('d',trace(points));place($('target'),points.at(-1));
+$('window').textContent=`本例领先 ${leadDeg}°`;
+function markApsides(id){
+  const o=system[id],q=sample(o,0),Q=sample(o,Math.PI);
+  for(const [el,p] of [[$('peri'),q],[$('aphelion'),Q]]){
+    place(el,p);const text=el.querySelector('text');
+    text.setAttribute('text-anchor',p[0]>0?'start':'end');text.setAttribute('x',p[0]>0?6:-6);
+  }
+  $('apsisMarks').style.color=`var(--${id})`;$('apsesLine').setAttribute('d',trace([q,Q]));
+  $('apsisRead').value=`近日 ${Math.hypot(...q).toFixed(3)} / 远日 ${Math.hypot(...Q).toFixed(3)} AU`;
+  document.querySelectorAll('[data-apsis]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.apsis===id)));
+}
+document.querySelectorAll('[data-apsis]').forEach(b=>b.onclick=()=>markApsides(b.dataset.apsis));
+markApsides('mars');
 const origin=new URLSearchParams(location.search).get('rover');
 if(['zhurong','mer','curiosity','perseverance','fleet'].includes(origin)){
   $('back').href=`../?rover=${origin}`;$('space').href=`./space/?rover=${origin}`;
 }
 let frac=0,stage=0,aligned=false,playing=false,frame=0,last=0;
 function render(){
- const lead=aligned?0:T.lead, s=atFraction(frac,lead), launch=atFraction(0,lead);
- place($('ship'),s.ship);place($('earth'),s.earth);place($('mars'),s.mars);
- // Apsidal velocities are vertical in this top-down projection; orient the glyph along the actual tangent elsewhere.
- const prev=atFraction(Math.max(0,frac-.001)).ship,next=atFraction(Math.min(1,frac+.001)).ship;
- $('ship').lastElementChild.setAttribute('transform',`rotate(${Math.atan2(next.x-prev.x,next.y-prev.y)*180/Math.PI})`);
- $('flown').setAttribute('d',trace([...points.slice(0,Math.floor(frac*180)+1),s.ship]));
+ const s=flight(system,frac,aligned), launch=aligned?alignedStart:start;
+ place($('ship'),s.ship.p);place($('earth'),s.earth.p);place($('mars'),s.mars.p);
+ $('ship').lastElementChild.setAttribute('transform',`rotate(${Math.atan2(s.ship.v[0],s.ship.v[1])*180/Math.PI})`);
+ $('flown').setAttribute('d',trace([...points.slice(0,Math.floor(frac*180)+1),s.ship.p]));
  const showPhase=stage===0, showBurn=stage===1||(stage===3&&!aligned);
  $('phase').style.display=$('angle').style.display=showPhase?'':'none';
- $('rays').setAttribute('d',`M${coord(launch.earth)}L320 260L${coord(launch.mars)}`);
- $('arc').setAttribute('d',aligned?'':`M368 260A48 48 0 0 0 ${320+48*Math.cos(lead)} ${260-48*Math.sin(lead)}`);
- $('angle').textContent=(aligned?'0':leadDeg)+'°';
+ if(showPhase){
+   const theta=lon(launch.earth.p), phi=aligned?0:lead;
+   const polar=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+   $('rays').setAttribute('d',trace([launch.earth.p,[0,0],launch.mars.p]));
+   $('arc').setAttribute('d',aligned?'':`M${coord(polar(theta,.39))}A${.39*unit} ${.39*unit} 0 0 0 ${coord(polar(theta+phi,.39))}`);
+   place($('angle'),polar(theta+phi/2,.57));$('angle').textContent=(aligned?'0':leadDeg)+'°';
+ }
  $('burn').style.display=showBurn?'':'none';
- $('burn').setAttribute('d',stage===1?`M${coord(points[0])}v-54`:`M${coord(points.at(-1))}v54`);
- $('miss').setAttribute('d',stage===3&&aligned?`M${coord(s.ship)}L${coord(s.mars)}`:'');
+ if(showBurn){
+   const [from,to]=stage===1?[start.earth,start.ship]:[end.ship,end.mars];
+   const dx=to.v[0]-from.v[0],dy=to.v[1]-from.v[1],scale=48/Math.hypot(dx,dy);
+   $('burn').setAttribute('d',`M${coord(from.p)}l${scale*dx} ${-scale*dy}`);
+ }
+ $('miss').setAttribute('d',stage===3&&aligned?trace([s.ship.p,s.mars.p]):'');
  const texts=[
-  [aligned?'两颗行星在太阳同一侧':`让火星先走 ${leadDeg}°`,aligned?'此时地球、火星与太阳在同一条射线上。保持同样的轨道和飞行时间，看看抵达外圈时火星在哪里。':`先选相位，再点火。飞船走完半个椭圆时，火星也会沿外圈前进，正好抵达同一个切点。类似窗口约每 ${Math.round(T.windowDays)} 天重现一次。`],
-  ['沿地球公转方向加速',`从内圈切线出发，日心速度增加约 ${T.departureDv.toFixed(2)} km/s。近处的切点仍在地球轨道上，椭圆的远端却被抬到火星轨道；箭头表示变速方向。`],
-  ['关掉发动机也在前进',`航天器沿金色弧线自由飞行。离太阳越远，速度越慢；拖动时间轴，对照日心速度。走完半个椭圆约需 ${total} 天，这条省速度增量的路线并不求最快。`],
-  aligned?['到达了轨道，却错过了火星',`飞船仍然准时抵达远日点，火星却还没到会合点。图中虚线连起两者；切换回「火星领先 ${leadDeg}°」即可比较同一天。`]:['在外圈相遇，再匹配速度',`飞船与火星到达同一位置，但此时飞船比火星慢。再沿公转方向加速约 ${T.arrivalDv.toFixed(2)} km/s，才会进入相同的日心圆轨道。`]
+  [aligned?'让两颗行星同向出发':`本例的会合相位：火星领先 ${leadDeg}°`,aligned?'从太阳看，两颗行星在同一方向。飞船仍从同一点出发、走同一条弧线。点「抵达」，看火星会不会在那里。':`金色弧线的终点在火星轨道穿过黄道的位置。按两颗行星各自的速度倒推，火星出发时要领先 ${leadDeg}°（黄经差）。这不是每次地火发射都适用的角度。`],
+  ['把转移弧的远端抬到火星轨道',`飞船已随地球公转。本例在出发点改变日心速度，速度矢量改变量约 ${system.dv1.toFixed(2)} km/s；箭头是这个改变量在黄道面上的投影。`],
+  ['靠太阳引力滑行',`拖动时间轴：飞船越远离太阳，日心速度越低，两颗行星也沿各自的椭圆快慢不均地前进。本例走完转移弧约需 ${total} 天。`],
+  aligned?['到了会合点，却没遇见火星','虚线连起飞船和此时的火星。只换出发相位，飞船到达同一位置时，火星还在轨道的另一处。']:['位置重合，速度还要匹配',`此处是火星的升交点，不是火星的远日点。火星还有垂直于黄道的速度分量；两者日心速度矢量相差约 ${system.dv2.toFixed(2)} km/s。`]
  ];
  $('heading').textContent=texts[stage][0];$('explain').textContent=texts[stage][1];
- $('clock').value=`第 ${Math.round(s.day)} / ${total} 天`;$('speed').textContent=(stage===0?s.speed-T.departureDv:s.speed).toFixed(2)+' km/s';$('gap').textContent=s.gap.toFixed(2)+' AU';
+ const gap=distance(s.ship.p,s.mars.p);
+ $('clock').value=`第 ${Math.round(s.day)} / ${total} 天`;$('speed').textContent=Math.hypot(...(stage===0?s.earth.v:s.ship.v)).toFixed(2)+' km/s';$('gap').textContent=gap.toFixed(2)+' AU';
  $('speed').parentNode.firstElementChild.textContent=stage===0?'出发变速前 · 日心速度':stage===3?'抵达变速前 · 日心速度':'转移弧上 · 日心速度';
  $('progress').value=Math.round(frac*1000);$('progress').setAttribute('aria-valuetext',`第 ${Math.round(s.day)} 天`);
  $('play').textContent=playing?'暂停':frac>=1?'重播':'播放';$('play').setAttribute('aria-pressed',String(playing));
  $('window').setAttribute('aria-pressed',String(!aligned));$('aligned').setAttribute('aria-pressed',String(aligned));
  stages.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===stage)));
- $('result').textContent=stage===3?(aligned?'错过：飞船和火星在同一圆上，却相隔约 1.15 AU。':'会合：位置差为零。试换成 0°，看看结果是否相同。'):'保留同一条转移弧，切换相位，再点「抵达」比较两次实验。';
- $('mapDesc').textContent=`第 ${Math.round(s.day)} 天，${texts[stage][0]}。飞船距火星 ${s.gap.toFixed(2)} AU。`;
+ $('result').textContent=stage===3?(aligned?`错过：两者仍相距 ${gap.toFixed(2)} AU。`:'会合：位置差为零。切换到 0° 比较同一时刻。'):'保留同一条转移弧，切换相位，再点「抵达」比较两次实验。';
+ $('mapDesc').textContent=`黄道面投影，第 ${Math.round(s.day)} 天，${texts[stage][0]}。飞船距火星 ${gap.toFixed(2)} AU。`;
 }
 const stageFor=f=>f===0?0:f>=1?3:f<.045?1:2;
 function stop(){playing=false;cancelAnimationFrame(frame);last=0}
