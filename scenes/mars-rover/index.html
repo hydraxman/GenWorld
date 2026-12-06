@@ -55,6 +55,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .fleet-tab:hover { border-color: #825b44; color: #fff; }
 .fleet-tab[aria-pressed="true"] { background: var(--accent); color: #1b0f08; border-color: #ffbe8f; }
 .fleet-tab small { font-family: var(--mono); font-size: 10px; opacity: .78; }
+.exhibit-nav { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.transfer-link { color:var(--cyan); text-decoration:none; font-size:13px; font-weight:650; display:inline-flex; align-items:center; gap:6px; padding:5px 1px; }
+.transfer-link svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.4; }
+.transfer-link:hover,.hint-foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.hint-foot a { color:var(--cyan); }
 
 .workspace {
   flex: 1; min-height: 0;
@@ -190,7 +196,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 }
 @media (max-width: 560px) {
   .brand h1 span { display: none; }
-  .hud-title { max-width: 220px; padding: 7px 10px; }
+  .topbar { gap:6px; }
+  .exhibit-nav { display:contents; }
+  .exhibit-nav .fleet-tabs { order:1; width:100%; gap:4px; }
+  .fleet-tab { padding:0 7px; height:30px; }
+  .fleet-tab small { display:none; }
+  .hud-top { left:8px; right:8px; top:8px; }
+  .hud-title { max-width: 200px; padding: 6px 8px; }
+  .hud-title span { display:none; }
+  .cam-tools { gap:1px; }
+  .cam-tools button { padding:0 5px; }
   .hud-title strong { font-size: 14px; }
   .sub-list { grid-template-columns: 1fr; }
 }
@@ -200,9 +215,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 <header class="topbar">
   <div class="brand">
     <div class="brand-badge">MARS</div>
-    <h1>火星车车队解剖台 <span>Jezero Crater · 真实比例多代际 3D 对比</span></h1>
+    <h1>火星车车队解剖台 <span>模拟火星地表 · 多代际机构对比</span></h1>
   </div>
-  <nav class="fleet-tabs" id="fleetTabs" aria-label="切换火星车"></nav>
+  <div class="exhibit-nav"><nav class="fleet-tabs" id="fleetTabs" aria-label="切换火星车"></nav>
+    <a class="transfer-link" id="transferLink" href="./transfer/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><path d="m17 3 4 1-1 4"/></svg>霍曼转移轨道</a>
+  </div>
 </header>
 
 <main class="workspace">
@@ -257,13 +274,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <article class="detail-card" id="detailCard"></article>
 
       <div>
-        <div style="font-size:12px;color:var(--mute);margin-bottom:7px;">核心子系统与工程对比（点击查看）</div>
+        <div id="partsTitle" style="font-size:12px;color:var(--mute);margin-bottom:7px;">核心子系统与工程对比</div>
         <div class="sub-list" id="subList"></div>
       </div>
 
       <div class="hint-foot">
         巡航速度为演示速度。六轮按沙面和露岩的几何接触调整高度，车身随坡面倾斜；不模拟松沙沉陷、打滑或真实悬架受力。<br>
-        模型来源：毅力号、机智号、好奇号、勇气/机遇号均采用 NASA 官方 3D Resources / Science 公有领域模型（真实 1:1 比例）；中国「祝融号」依据天问一号公开总体尺寸（3.3m 四翼展、240 kg、主动悬架）精建，用于主动/被动悬架与核动力/太阳能方案教学对比。
+        NASA 车辆来自官方 3D 模型。祝融号按任务实拍重建外观，复用车队中的通用材料纹理；遮挡结构、管线与拆解动作是教学近似，并非官方 CAD。
       </div>
     </div>
   </aside>
@@ -317,23 +334,24 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       meta: '2021 · 240 kg',
       title: '祝融号火星车 · Zhurong',
       tag: '中国天问一号 · 乌托邦平原 · 蝴蝶四翼',
-      desc: '中国首辆火星车，采用极具特色的「蝴蝶形四片太阳能翼」与「主动悬架」设计：不仅能独立抬升或降低底盘高度，还能实现全轮同步「蟹行横移」与「尺蠖蠕动」脱困，与 NASA 被动摇臂方案形成绝佳机构对照。',
+      desc: '祝融号在乌托邦平原巡视。点「太阳翼」看电池串和翼根铰链，再点「主动悬架」：巡航时轮轴随地形升降，拆解时车轮才会离开轴座。',
       specialLabel: '主动悬架 / 蟹行',
       extraLabel: '主动悬架模式',
-      camOffset: [3.6, 2.0, 3.8],
-      targetOffset: [0, 0.85, 0],
+      camOffset: [2.65, 1.95, 3.05],
+      targetOffset: [0, 0.88, 0],
+      frameWidth: 3.48,
       specs: [
-        ['质量 / 尺寸', '240 kg · 3.3 × 2.0 × 1.85 m（展翼）'],
-        ['动力与悬架', '四片蝴蝶太阳能翼 · 6 轮主动悬架（升降/蟹行）'],
-        ['核心载荷', '双目地形相机 · 次表层雷达 · 激光诱导光谱']
+        ['质量 / 能源', '约 240 kg · 太阳能'],
+        ['结构来源', '任务影像外观重建，非官方 CAD'],
+        ['纹理复用', '勇气／机遇号电池片 · 毅力号隔热毯']
       ],
       parts: [
-        ['蝴蝶四片太阳翼', '四向展开单晶硅翼，高尘环境可调倾角'],
-        ['主动悬架与六轮', '支持底盘升降、6 轮蟹行横移与蠕动脱困'],
-        ['双目导航桅杆', 'NaTeCam 地形相机 + MarSCoDe 激光光谱'],
-        ['金色热控车体', '气凝胶保温 + 正十一烷相变集热窗'],
-        ['X 波段定向天线', '对地直连 + 天问一号环绕器中继通信'],
-        ['次表层探测雷达', '穿透火星表土百米探测古水冰分布']
+        ['四片太阳翼', '电池串、边框、翼根与引线'],
+        ['主动悬架与六轮', '300 mm 车轮、24 道轮刺与主副摇臂'],
+        ['导航相机桅杆', '双目地形相机，区别于甲板光学头'],
+        ['甲板双集热窗', '白天收集太阳热量，区别于光伏发电'],
+        ['定向天线', '观察盘面、馈源与支架'],
+        ['车首仪器与天线', '观察外伸杆件和光学头']
       ]
     },
     {
@@ -793,181 +811,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     const m=new THREE.Mesh(tg,mesh.material);return splitSixWheelsFromMeshes([m],mesh.parent,.35);
   }
 
-  // --- STUDIO-GRADE PROCEDURAL ZHURONG (祝融号 · 天问一号) ---
-  function buildZhurongRig() {
-    const root = new THREE.Group(); root.name = 'ZhurongRoot';
-    const model = new THREE.Group(); root.add(model);
-
-    // Solar cell texture (deep monocrystalline silicon blue with silver busbars)
-    const sc = document.createElement('canvas'); sc.width = 256; sc.height = 256;
-    const sctx = sc.getContext('2d');
-    sctx.fillStyle = '#0d2248'; sctx.fillRect(0, 0, 256, 256);
-    sctx.strokeStyle = '#6da6d9'; sctx.lineWidth = 2;
-    for (let i = 0; i <= 256; i += 32) { sctx.beginPath(); sctx.moveTo(i, 0); sctx.lineTo(i, 256); sctx.stroke(); }
-    sctx.strokeStyle = '#1f497d'; sctx.lineWidth = 1;
-    for (let i = 0; i <= 256; i += 8) { sctx.beginPath(); sctx.moveTo(0, i); sctx.lineTo(256, i); sctx.stroke(); }
-    const solarTex = new THREE.CanvasTexture(sc);
-    solarTex.colorSpace = THREE.SRGBColorSpace; solarTex.wrapS = solarTex.wrapT = THREE.RepeatWrapping; solarTex.repeat.set(2, 2);
-
-    // Golden crinkle MLI foil bump texture
-    const fc = document.createElement('canvas'); fc.width = fc.height = 128;
-    const fctx = fc.getContext('2d');
-    fctx.fillStyle = '#808080'; fctx.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 600; i++) {
-      const x = Math.random() * 128, y = Math.random() * 128, r = 4 + Math.random() * 14;
-      fctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)';
-      fctx.beginPath(); fctx.moveTo(x, y); fctx.lineTo(x + r, y + r * 0.4); fctx.lineTo(x + r * 0.3, y + r); fctx.closePath(); fctx.fill();
-    }
-    const foilBump = new THREE.CanvasTexture(fc); foilBump.wrapS = foilBump.wrapT = THREE.RepeatWrapping; foilBump.repeat.set(3, 3);
-
-    const goldFoil = new THREE.MeshStandardMaterial({ color: 0xd99b26, metalness: 0.85, roughness: 0.28, bumpMap: foilBump, bumpScale: 0.025 });
-    const whitePaint = new THREE.MeshStandardMaterial({ color: 0xf1f0eb, metalness: 0.12, roughness: 0.36 });
-    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x262c32, metalness: 0.72, roughness: 0.35 });
-    const titanium = new THREE.MeshStandardMaterial({ color: 0xb9c2c7, metalness: 0.82, roughness: 0.26 });
-    const solarMat = new THREE.MeshStandardMaterial({ map: solarTex, metalness: 0.45, roughness: 0.18 });
-    const lensMat = new THREE.MeshStandardMaterial({ color: 0x102838, metalness: 0.65, roughness: 0.08 });
-    const redAccent = new THREE.MeshStandardMaterial({ color: 0xc83726, metalness: 0.2, roughness: 0.4 });
-
-    const chassisGroup = new THREE.Group(); chassisGroup.position.set(0, 0.78, 0); model.add(chassisGroup);
-    const bodyBox = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.42, 1.38), goldFoil); bodyBox.castShadow = bodyBox.receiveShadow = true; chassisGroup.add(bodyBox);
-    // White thermal top deck with two circular phase-change thermal collector windows
-    const topDeck = new THREE.Group(); topDeck.position.set(0, 0.22, 0); chassisGroup.add(topDeck);
-    const deckPlate = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.05, 1.44), whitePaint); deckPlate.castShadow = deckPlate.receiveShadow = true; topDeck.add(deckPlate);
-    for (const z of [-0.28, 0.28]) {
-      const win = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 28), lensMat);
-      win.position.set(0, 0.01, z); topDeck.add(win);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 10, 28), titanium);
-      rim.rotation.x = Math.PI / 2; rim.position.set(0, 0.035, z); topDeck.add(rim);
-    }
-
-    // 4-wing Butterfly Solar Arrays (left, right, rear-left, rear-right)
-    const wings = [];
-    function makeWing(name, px, py, pz, w, d, rotSign, foldAxis) {
-      const pivot = new THREE.Group(); pivot.name = name; pivot.position.set(px, py, pz); chassisGroup.add(pivot);
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.025, d + 0.06), titanium);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(w, 0.032, d), solarMat);
-      const ox = foldAxis === 'z' ? rotSign * (w * 0.5 + 0.04) : 0;
-      const oz = foldAxis === 'x' ? rotSign * (d * 0.5 + 0.04) : 0;
-      frame.position.set(ox, 0, oz); panel.position.set(ox, 0.004, oz);
-      frame.castShadow = panel.castShadow = true;
-      pivot.add(frame, panel);
-      wings.push({ pivot, rotSign, foldAxis, basePos: pivot.position.clone() });
-      return pivot;
-    }
-    makeWing('wing_L',  0.60, 0.22,  0.08, 1.05, 0.92,  1, 'z');
-    makeWing('wing_R', -0.60, 0.22,  0.08, 1.05, 0.92, -1, 'z');
-    makeWing('wing_RL', 0.32, 0.22, -0.72, 0.56, 0.86, -1, 'x');
-    makeWing('wing_RR',-0.32, 0.22, -0.72, 0.56, 0.86, -1, 'x');
-
-    // Iconic Dual-Eye Navigation & MarSCoDe Mast
-    const mastGroup = new THREE.Group(); mastGroup.position.set(0, 0.24, 0.52); chassisGroup.add(mastGroup);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.88, 18), whitePaint); pole.position.y = 0.44; pole.castShadow = true; mastGroup.add(pole);
-    const mastHead = new THREE.Group(); mastHead.position.y = 0.92; mastGroup.add(mastHead);
-    const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.22), whitePaint); headBox.castShadow = true; mastHead.add(headBox);
-    const headTrim = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.03, 0.23), redAccent); headTrim.position.y = 0.08; mastHead.add(headTrim);
-    for (const ex of [-0.13, 0.13]) {
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.08, 22), darkMetal);
-      barrel.rotation.x = Math.PI / 2; barrel.position.set(ex, 0.01, 0.12); mastHead.add(barrel);
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.088, 22), lensMat);
-      glass.rotation.x = Math.PI / 2; glass.position.set(ex, 0.01, 0.12); mastHead.add(glass);
-    }
-    const laserEye = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.07, 16), goldFoil);
-    laserEye.rotation.x = Math.PI / 2; laserEye.position.set(0, -0.04, 0.12); mastHead.add(laserEye);
-
-    // Rear X-band Dish Antenna + Front Subsurface Radar (RoPeR)
-    const dishGroup = new THREE.Group(); dishGroup.position.set(-0.36, 0.28, -0.46); chassisGroup.add(dishGroup);
-    const dishStem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.34, 14), titanium); dishStem.position.y = 0.17; dishGroup.add(dishStem);
-    const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.06, 0.08, 28, 1, false), whitePaint);
-    dish.position.set(0, 0.38, -0.05); dish.rotation.x = -0.68; dish.castShadow = true; dishGroup.add(dish);
-    const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 12), goldFoil);
-    feed.position.set(0, 0.45, -0.10); feed.rotation.x = -0.68; dishGroup.add(feed);
-
-    const radarGroup = new THREE.Group(); radarGroup.position.set(0, -0.14, 0.78); chassisGroup.add(radarGroup);
-    const radarBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.07, 0.12), whitePaint); radarBar.castShadow = true; radarGroup.add(radarBar);
-    for (const rx of [-0.32, 0.32]) {
-      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.32, 10), goldFoil);
-      ant.rotation.x = Math.PI / 2; ant.position.set(rx, 0, 0.16); radarGroup.add(ant);
-    }
-
-    // Active Suspension + 6 Independently Spinning & Steering Wheels
-    const suspGroup = new THREE.Group(); model.add(suspGroup);
-    const wheelUnits = [];
-    const wheelRadius = 0.175;
-    const zRows = [['F', 0.64], ['M', 0.02], ['R', -0.62]];
-    for (const side of [1, -1]) {
-      // Longitudinal active suspension rocker beam
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 1.32), titanium);
-      beam.position.set(side * 0.72, 0.56, 0.01); beam.castShadow = true; suspGroup.add(beam);
-      const strutTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.08), darkMetal);
-      strutTop.position.set(side * 0.62, 0.68, 0.05); suspGroup.add(strutTop);
-      for (const [row, wz] of zRows) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.40, 14), titanium);
-        leg.position.set(side * 0.78, 0.38, wz); leg.castShadow = true; suspGroup.add(leg);
-
-        const steerPivot = new THREE.Group();
-        steerPivot.position.set(side * 0.80, wheelRadius, wz);
-        steerPivot.userData.basePos = steerPivot.position.clone();
-        const spinPivot = new THREE.Group();
-        steerPivot.add(spinPivot);
-
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius, wheelRadius, 0.16, 26), darkMetal);
-        tire.rotation.z = Math.PI / 2; tire.castShadow = tire.receiveShadow = true; spinPivot.add(tire);
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.175, 16), titanium);
-        hub.rotation.z = Math.PI / 2; spinPivot.add(hub);
-        // 12 metallic grouser treads so wheel rotation is super crisp
-        for (let k = 0; k < 12; k++) {
-          const a = (k / 12) * Math.PI * 2;
-          const lug = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.016, 0.022), titanium);
-          lug.position.set(0, Math.cos(a) * wheelRadius, Math.sin(a) * wheelRadius);
-          lug.rotation.x = a;
-          spinPivot.add(lug);
-        }
-        suspGroup.add(steerPivot);
-        wheelUnits.push({ key: (side > 0 ? 'L_' : 'R_') + row, side, row, steerPivot, spinPivot });
-      }
-    }
-
-    const explodeParts = [
-      { obj: topDeck,    base: topDeck.position.clone(),    delta: new THREE.Vector3(0, 0.42, 0) },
-      { obj: mastGroup,  base: mastGroup.position.clone(),  delta: new THREE.Vector3(0, 0.72, 0.25) },
-      { obj: dishGroup,  base: dishGroup.position.clone(),  delta: new THREE.Vector3(-0.32, 0.65, -0.38) },
-      { obj: radarGroup, base: radarGroup.position.clone(), delta: new THREE.Vector3(0, -0.18, 0.58) },
-      ...wings.map(w => ({
-        obj: w.pivot, base: w.basePos.clone(),
-        delta: w.foldAxis === 'z' ? new THREE.Vector3(w.rotSign * 0.52, 0.42, 0) : new THREE.Vector3(0, 0.42, -0.52)
-      }))
-    ];
-
-    return {
-      id: 'zhurong', root, model, wheelUnits, wheelRadius, baseModelY: 0,
-      applyExplode(e) {
-        for (const item of explodeParts) item.obj.position.copy(item.base).addScaledVector(item.delta, e);
-        for (const w of wheelUnits) {
-          const b = w.steerPivot.userData.basePos;
-          const zOff = w.row === 'F' ? 0.22 : w.row === 'R' ? -0.22 : 0;
-          w.steerPivot.position.set(b.x + w.side * 0.45 * e, b.y, b.z + zOff * e);
-        }
-        chassisGroup.position.y = 0.78 + e * 0.35;
-      },
-      updateSpecial(dt, t, active) {
-        mastHead.rotation.y = Math.sin(t * 0.6) * 0.45;
-        // Active suspension: lift chassis & turn all 6 wheels into crab-walk angle!
-        const liftTarget = active ? 0.22 : 0;
-        const baseY = 0.78 + state.explodeVal * 0.35 + liftTarget * (0.5 + 0.5 * Math.sin(t * 1.4));
-        chassisGroup.position.y = THREE.MathUtils.lerp(chassisGroup.position.y, baseY, 1 - Math.exp(-5 * dt));
-        // Subtle butterfly wing angle breathing
-        for (const w of wings) {
-          const ang = active ? 0.14 * Math.sin(t * 1.2) : 0;
-          if (w.foldAxis === 'z') w.pivot.rotation.z = w.rotSign * ang;
-          else w.pivot.rotation.x = -ang;
-        }
-      },
-      anchors: { '蝴蝶太阳翼': wings[0].pivot, '双目导航桅杆': mastHead, '主动悬架六轮': wheelUnits[0].steerPivot, 'X波段天线': dishGroup }
-    };
-  }
-
   // --- ROVER LOADER CACHE ---
   const loadedRovers = {};
+  const pendingRovers = new Map();
   let heliRig = null;
 
   async function ensureIngenuity() {
@@ -997,8 +843,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
   async function ensureRover(id) {
     if (loadedRovers[id]) return loadedRovers[id];
+    if (!pendingRovers.has(id)) pendingRovers.set(id, loadRover(id).finally(()=>pendingRovers.delete(id)));
+    return pendingRovers.get(id);
+  }
+
+  async function loadRover(id) {
     if (id === 'zhurong') {
-      const rig = buildZhurongRig();
+      $('loadTitle').textContent = '正在展开祝融号…';
+      $('loadStatus').textContent = '读取太阳电池与热控包覆纹理';
+      $('loadingVeil').classList.remove('done');
+      const { buildZhurongRig, loadMaterials } = await import('./zhurong.js');
+      const rig = buildZhurongRig(THREE, await loadMaterials(THREE, renderer.capabilities.getMaxAnisotropy()));
+      rig.root.visible = false;
       scene.add(rig.root);
       loadedRovers[id] = rig;
       return rig;
@@ -1016,6 +872,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
     const gltf = await loadGLB(url);
     const root = new THREE.Group(); root.name = id + 'Root';
+    root.visible = false;
     const model = gltf.scene;
     polishMaterials(model);
     model.updateMatrixWorld(true);
@@ -1156,6 +1013,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     $('telExtraLabel').textContent = meta.extraLabel;
     $('btnSpecial').textContent = meta.specialLabel;
     $('btnSpecial').setAttribute('aria-pressed', String(state.specialOn));
+    $('toggleHeli').style.display = ['perseverance','fleet'].includes(meta.id) ? '' : 'none';
+    $('transferLink').href = `./transfer/?rover=${meta.id}`;
+    $('hudSub').textContent = meta.id === 'zhurong'
+      ? '拖动旋转 · 选择右侧部件可近看结构 · 拆开观察轮轴和翼根'
+      : '拖动旋转 · 滚轮缩放 · 顶部可切换车辆或进入轨道展区';
     $('detailCard').innerHTML = `
       <div class="tag">${meta.tag}</div>
       <h2>${meta.title}</h2>
@@ -1163,10 +1025,29 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       <div class="spec-grid">
         ${meta.specs.map(([k, v]) => `<div class="spec-row"><span>${k}</span><b>${v}</b></div>`).join('')}
       </div>
+      ${meta.id==='zhurong'?'<div class="hint-foot">对照实拍：<a href="https://www.cnsa.gov.cn/n6759533/c6812126/content.html" target="_blank" rel="noopener">着巡合影</a> · <a href="https://www.sastind.gov.cn/n10086200/n10086344/c10142924/content.html" target="_blank" rel="noopener">从桅杆看后甲板</a></div>':''}
     `;
-    $('subList').innerHTML = meta.parts.map(([name, desc]) =>
-      `<div class="sub-btn"><strong>${name}</strong><small>${desc}</small></div>`
-    ).join('');
+    const inspect = meta.id === 'zhurong';
+    $('partsTitle').textContent = inspect ? '选一个部件，拉近观察' : '核心子系统与工程对比';
+    $('subList').replaceChildren(...meta.parts.map(([name, desc], i) => {
+      const el = document.createElement(inspect ? 'button' : 'div');
+      el.className = 'sub-btn'; el.innerHTML = `<strong>${name}</strong><small>${desc}</small>`;
+      if (inspect) {
+        el.type = 'button'; el.setAttribute('aria-pressed','false');
+        el.onclick = () => {
+          const rig = loadedRovers.zhurong;
+          if (!rig) return;
+          if (state.driving) $('btnDrive').click();
+          const { object, offset } = rig.views[i];
+          const target = object.getWorldPosition(new THREE.Vector3());
+          const delta = new THREE.Vector3(...offset).applyQuaternion(rig.root.quaternion);
+          animateCamTo({ targetOffset:[0,0,0], camOffset:delta.toArray() }, target);
+          $('subList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+          if (matchMedia('(max-width:1020px)').matches) stage.scrollIntoView({block:'nearest'});
+        };
+      }
+      return el;
+    }));
     tabsEl.querySelectorAll('.fleet-tab').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.rover === meta.id));
     });
@@ -1194,11 +1075,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
   let camAnim = null;
   function animateCamTo(meta, basePos = new THREE.Vector3()) {
+    const target=basePos.clone().add(new THREE.Vector3(...meta.targetOffset));
+    const position=basePos.clone().add(new THREE.Vector3(...meta.camOffset));
+    if (meta.frameWidth) {
+      const delta=position.clone().sub(target);
+      const distance=meta.frameWidth/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect);
+      if(delta.length()<distance)position.copy(target).add(delta.setLength(distance));
+    }
     camAnim = {
       fromPos: camera.position.clone(),
-      toPos: basePos.clone().add(new THREE.Vector3(...meta.camOffset)),
+      toPos: position,
       fromTgt: controls.target.clone(),
-      toTgt: basePos.clone().add(new THREE.Vector3(...meta.targetOffset)),
+      toTgt: target,
       t: 0
     };
   }
@@ -1215,6 +1103,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       $('btnDrive').textContent = '开始巡航';
       $('btnDrive').setAttribute('aria-pressed', 'false');
       await Promise.all([ensureRover('mer'), ensureRover('zhurong'), ensureRover('perseverance'), ensureRover('curiosity'), ensureIngenuity()]);
+      if (state.activeId !== id) return;
       const slots = [
         ['mer', -4.8, 0.4],
         ['zhurong', -1.8, -0.2],
@@ -1247,6 +1136,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 
     const activeRig = await ensureRover(id);
     if (id === 'perseverance') await ensureIngenuity();
+    if (state.activeId !== id) return;
 
     for (const [rid, rig] of Object.entries(loadedRovers)) {
       rig.root.visible = (rid === id);
@@ -1297,6 +1187,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   $('btnExplode').onclick = () => setExplode(state.explodeTarget > 0.05 ? 0 : 100);
   $('explodeRange').oninput = e => setExplode(e.target.valueAsNumber);
   $('camReset').onclick = () => {
+    $('subList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
     const meta = ROVERS.find(r => r.id === state.activeId);
     const base = state.activeId === 'fleet' ? new THREE.Vector3() : (loadedRovers[state.activeId]?.root.position || new THREE.Vector3());
     animateCamTo(meta, base);
@@ -1324,8 +1215,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   new ResizeObserver(onResize).observe(stage);
   onResize();
 
-  // Initial load: Perseverance + Ingenuity
-  await switchRover('perseverance');
+  const requested = new URLSearchParams(location.search).get('rover');
+  await switchRover(ROVERS.some(r => r.id === requested) ? requested : 'perseverance');
   window.__sceneReady = true;
 
   // Quasi-static contact, not a dynamics solver: fit the hull to the six support
@@ -1361,7 +1252,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     root.rotation.z+=(Math.atan(sx)*(1-e)-root.rotation.z)*k;
     rig.applyExplode(e);
     rig.updateSpecial(dt,t,state.specialOn);
-    if(e>=1)return;
+    if(e>=1){rig.afterContact?.();return;}
     root.updateWorldMatrix(true,true);
     ws.forEach((w,i)=>{
       const p=samples[i],hub=w.steerPivot;
@@ -1370,6 +1261,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       contactPoint.y+=(h+.002-contactPoint.y)*(1-e);
       hub.position.copy(hub.parent.worldToLocal(contactPoint));
     });
+    rig.afterContact?.();
   }
   // --- MAIN LOOP ---
   let prevTime = performance.now(), telAccum = 0;
@@ -1452,7 +1344,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       rollDeg = activeRig.root.rotation.z * 180 / Math.PI;
 
     } else if (state.activeId === 'fleet') {
-      Object.values(loadedRovers).forEach(r => r.updateSpecial(dt, t, false));
+      Object.values(loadedRovers).forEach(r => { r.updateSpecial(dt, t, false); r.afterContact?.(); });
     }
 
     // Ingenuity coaxial horizontal counter-rotation around bus local +X (world +Y)
