@@ -106,6 +106,20 @@ try {
       await checkWindPrint({ page, frame, browser, screenshots });
     } else if (scene.id === 'knowledge-atlas') {
       await checkKnowledgeAtlas({ page, frame, screenshots });
+    } else if (scene.id === 'mars-rover') {
+      await frame.click('[data-rover="zhurong"]');
+      await frame.waitForFunction(() => __marsDemo.loaded.includes('zhurong') && document.querySelector('#loadingVeil').classList.contains('done'));
+      await frame.click('#subList button');
+      await frame.click('#btnExplode');
+      await frame.waitForFunction(() => __marsDemo.state.explodeVal > .98);
+      await frame.click('#transferLink');
+      await frame.waitForSelector('[data-stage="3"]');
+      await frame.click('[data-stage="3"]');
+      assert.equal(await frame.$eval('#gap', el => el.textContent), '0.00 AU');
+      await frame.click('#aligned');
+      assert.equal(await frame.$eval('#gap', el => el.textContent), '1.15 AU');
+      await frame.click('#back');
+      await frame.waitForFunction(() => window.__marsDemo?.state.activeId === 'zhurong');
     } else {
       assert.ok(await frame.evaluate(() => window.__modelStats.triangles > 0));
       await frame.click('[data-shot="40.5"]');

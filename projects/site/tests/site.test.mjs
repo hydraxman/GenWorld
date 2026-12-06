@@ -31,7 +31,9 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'knowledge-prototype/app.js', 'knowledge-prototype/data.js', 'knowledge-prototype/style.css',
       'knowledge-prototype/fish.svg', 'knowledge-prototype/snake.svg',
       'knowledge-prototype/framework.svg'].map(file => `scenes/knowledge-atlas/${file}`),
-    ...['index.html', 'models/perseverance.glb', 'models/ingenuity.glb', 'models/curiosity.glb',
+    ...['index.html', 'transfer/index.html', 'transfer-math.js', 'zhurong.js',
+      'materials/mer-cells.png', 'materials/mer-cells-normal.png', 'materials/blanket-normal.jpg',
+      'models/perseverance.glb', 'models/ingenuity.glb', 'models/curiosity.glb',
       'models/mer_spirit_opportunity.glb', 'vendor/three-bundle.js',
       'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'].map(file => `scenes/mars-rover/${file}`),
     'scenes/microduck/index.html',
@@ -63,7 +65,7 @@ test('all local links and scripts in published HTML resolve', async () => {
   for (const file of ['index.html', 'scene.html', 'credits.html', 'scenes/knowledge/index.html',
     'scenes/campus/index.html', 'scenes/courtyard/index.html', 'scenes/wind-print/index.html',
     'scenes/knowledge-atlas/index.html', 'scenes/knowledge-atlas/knowledge-prototype.html',
-    'scenes/knowledge-atlas/sources.html']) {
+    'scenes/knowledge-atlas/sources.html', 'scenes/mars-rover/index.html', 'scenes/mars-rover/transfer/index.html']) {
     const base = new URL(file, 'https://example.test/GenWorld/');
     for (const [, link] of (await read(file)).matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(link, base);

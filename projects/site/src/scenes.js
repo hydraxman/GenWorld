@@ -31,8 +31,8 @@ export const scenes = [
   },
   {
     id: 'mars-rover', title: '火星车车队解剖台', english: 'MARS ROVER FLEET',
-    category: '航天 × 机构对比', description: '在杰泽罗陨石坑真实火星地貌上，自由切换毅力号、祝融号、好奇号、勇气/机遇号及全队 1:1 同框对比，支持巡航与分层拆解。',
-    detail: '4车+机智号 · 主动/被动悬架 · 分层拆解',
+    category: '航天 × 工程与轨道', description: '在模拟火星地表拆解四型探测车，近看祝融号的四翼与主动悬架；转到日心轨道图，亲手试出飞船与火星会合的发射窗口。',
+    detail: '4 型车 + 机智号 · 分层拆解 · 地火霍曼转移',
     source: 'scenes/mars-rover/', number: '06',
   },
   {

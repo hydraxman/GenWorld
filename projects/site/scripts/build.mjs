@@ -65,6 +65,10 @@ export async function buildSite() {
     ['projects/mars-rover/vendor/draco/draco_decoder.wasm', 'scenes/mars-rover/vendor/draco/draco_decoder.wasm'],
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
+  for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js',
+    'materials/mer-cells.png', 'materials/mer-cells-normal.png', 'materials/blanket-normal.jpg']) {
+    await copy(path.join(repository, 'projects', 'mars-rover', file), path.join(output, 'scenes', 'mars-rover', file));
+  }
   for (const file of ['campus.json', 'provenance.json', 'gongzi-source.json', 'second-gate-anchor.json', 'old-library-match.json', 'landscape-evidence.json']) {
     await copy(path.join(repository, 'projects', 'tsinghua-campus', 'data', file),
       path.join(output, 'scenes', 'campus', 'data', file));

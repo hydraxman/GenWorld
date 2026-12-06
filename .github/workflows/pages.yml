@@ -42,6 +42,7 @@ jobs:
       - run: npm run test:knowledge
       - run: npm run test:labs
       - run: npm run test:wind
+      - run: node --test projects/mars-rover/*.test.mjs
       - name: Check campus reconstruction invariants
         run: >-
           node --test
