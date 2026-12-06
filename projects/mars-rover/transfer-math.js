@@ -14,11 +14,15 @@ export const transfer = Object.freeze({
   arrivalDv: speedUnit / sqrt(r2) - speedAt(r2),
 });
 
-export function atFraction(fraction, lead = transfer.lead) {
-  const f = Math.max(0, Math.min(1, fraction)), day = f * flightDays;
-  const M = PI * f;
+export function eccentricAnomaly(M, e) {
   let E = M;
   for (let i = 0; i < 5; i++) E -= (E - e * sin(E) - M) / (1 - e * cos(E));
+  return E;
+}
+
+export function atFraction(fraction, lead = transfer.lead) {
+  const f = Math.max(0, Math.min(1, fraction)), day = f * flightDays;
+  const E = eccentricAnomaly(PI*f, e);
   const ship = { x: a * (cos(E) - e), y: a * sqrt(1 - e*e) * sin(E) };
   const circle = (r, angle) => ({ x: r * cos(angle), y: r * sin(angle) });
   const mars = circle(r2, lead + marsRate * day);

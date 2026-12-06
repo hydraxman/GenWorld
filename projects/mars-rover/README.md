@@ -1,6 +1,7 @@
 # 火星探测展区
 
 [火星车车队](https://hydraxman.github.io/GenWorld/scenes/mars-rover/) · [直达祝融号](https://hydraxman.github.io/GenWorld/scenes/mars-rover/?rover=zhurong) · [地火霍曼转移实验](https://hydraxman.github.io/GenWorld/scenes/mars-rover/transfer/)
+· [三维地火轨道馆](https://hydraxman.github.io/GenWorld/scenes/mars-rover/transfer/space/)
 
 ## 祝融号：哪些细节有依据？
 
@@ -17,3 +18,7 @@
 以太阳为焦点、以 AU 为单位建立共面圆轨道。飞船轨迹相切于地球和火星的轨道，用开普勒方程从**经过时间**求位置，而非匀角速画半圈。切换发射相位不改变转移椭圆；在第 259 天对照会合与错过。第二次变速用于匹配日心公转速度，并非进入绕火轨道；不复现天问一号的实际航迹。教学参考：[NASA · Trajectories](https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/)。
 
 在仓库根目录运行 `node --test projects/mars-rover/*.test.mjs`、`npm run test:pages`。构建后以 `PAGES_SCENE=mars-rover` 运行 `npm run qa:pages`，可检查站内预览中的拆解、两个发射窗口和返回车辆。
+
+三维轨道馆默认按 [JPL 表 1](https://ssd.jpl.nasa.gov/planets/approx_pos.html) 的 J2000 长半轴、偏心率、近日点方向、升交点与倾角建模，地月质心轨道近似地球。太阳在焦点，距离不作非线性压缩。行星和飞船按经过时间解开普勒方程。为教学而设的相位使转移弧在火星升交点会合（约 252 天），不是预报星历；切换为共面圆轨道才是严格的霍曼解（约 259 天）。视角可在正交俯视、斜视和天体特写间切换，天体放大不影响轨道位置。
+
+三维展区的四张本地 WebP 只在进入该展区时加载：[Blue Marble 的含云地表图](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/)、[USGS Viking 全球着色拼图](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m)、[SDO/AIA 30.4 nm 日面](https://svs.gsfc.nasa.gov/3828/)与 [WISE 红外全天图](https://science.nasa.gov/photojournal/mapping-the-infrared-universe-the-entire-wise-sky-rectangular-format/)。两颗行星使用经纬图和日心光照；太阳展示固定观测日面，不伪造不可见半球。署名和影像处理边界见[站点来源页](https://hydraxman.github.io/GenWorld/credits.html#orbital-imagery)。

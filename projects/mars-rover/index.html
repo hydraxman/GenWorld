@@ -59,6 +59,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .transfer-link { color:var(--cyan); text-decoration:none; font-size:13px; font-weight:650; display:inline-flex; align-items:center; gap:6px; padding:5px 1px; }
 .transfer-link svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.4; }
 .transfer-link:hover,.hint-foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+.orbit-entries { display:flex; align-items:center; gap:10px; }
 a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .hint-foot a { color:var(--cyan); }
 
@@ -218,7 +219,7 @@ a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     <h1>火星车车队解剖台 <span>模拟火星地表 · 多代际机构对比</span></h1>
   </div>
   <div class="exhibit-nav"><nav class="fleet-tabs" id="fleetTabs" aria-label="切换火星车"></nav>
-    <a class="transfer-link" id="transferLink" href="./transfer/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><path d="m17 3 4 1-1 4"/></svg>霍曼转移轨道</a>
+    <div class="orbit-entries"><a class="transfer-link" id="transferLink" href="./transfer/">霍曼原理图</a><a class="transfer-link" id="spaceLink" href="./transfer/space/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><path d="m17 3 4 1-1 4"/></svg>三维轨道馆</a></div>
   </div>
 </header>
 
@@ -1015,6 +1016,7 @@ a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     $('btnSpecial').setAttribute('aria-pressed', String(state.specialOn));
     $('toggleHeli').style.display = ['perseverance','fleet'].includes(meta.id) ? '' : 'none';
     $('transferLink').href = `./transfer/?rover=${meta.id}`;
+    $('spaceLink').href = `./transfer/space/?rover=${meta.id}`;
     $('hudSub').textContent = meta.id === 'zhurong'
       ? '拖动旋转 · 选择右侧部件可近看结构 · 拆开观察轮轴和翼根'
       : '拖动旋转 · 滚轮缩放 · 顶部可切换车辆或进入轨道展区';

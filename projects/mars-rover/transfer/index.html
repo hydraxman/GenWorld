@@ -21,12 +21,12 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
 </style>
 </head>
 <body>
-<header><a href="../" id="back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回火星车展区</a><small>GenWorld · 火星探测</small></header>
+<header><a href="../" id="back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车展区</a><nav aria-label="轨道展区" style="display:flex;gap:14px;align-items:center"><small aria-current="page">二维原理图</small><a href="./space/" id="space">三维轨道馆</a></nav></header>
 <main>
   <div class="intro"><h1>地球到火星：霍曼转移轨道</h1><p>飞船该瞄准现在的火星，还是约 259 天后的火星？</p></div>
   <div class="work">
     <section class="chart" aria-label="交互轨道图">
-      <div class="chart-head"><strong>日心俯视图</strong><output id="clock" aria-live="off">第 0 / 259 天</output></div>
+      <div class="chart-head"><strong>日心俯视 · 理想圆轨道</strong><output id="clock" aria-live="off">第 0 / 259 天</output></div>
       <svg id="diagram" viewBox="0 0 640 520" role="img" aria-labelledby="mapTitle mapDesc">
         <title id="mapTitle">地球、火星与转移飞船的位置</title><desc id="mapDesc">以太阳为焦点，飞船沿半椭圆从地球内轨道飞向火星外轨道。</desc>
         <defs>
@@ -81,7 +81,9 @@ const trace=ps=>ps.map((p,i)=>(i?'L':'M')+coord(p)).join(' '), place=(el,p)=>el.
 $('earthOrbit').setAttribute('r',unit*T.r1); $('marsOrbit').setAttribute('r',unit*T.r2);
 $('course').setAttribute('d',trace(points));place($('target'),points.at(-1));
 const origin=new URLSearchParams(location.search).get('rover');
-if(['zhurong','mer','curiosity','perseverance','fleet'].includes(origin))$('back').href=`../?rover=${origin}`;
+if(['zhurong','mer','curiosity','perseverance','fleet'].includes(origin)){
+  $('back').href=`../?rover=${origin}`;$('space').href=`./space/?rover=${origin}`;
+}
 let frac=0,stage=0,aligned=false,playing=false,frame=0,last=0;
 function render(){
  const lead=aligned?0:T.lead, s=atFraction(frac,lead), launch=atFraction(0,lead);

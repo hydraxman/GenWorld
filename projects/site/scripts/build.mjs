@@ -66,6 +66,8 @@ export async function buildSite() {
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
   for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js',
+    'transfer/space/index.html', 'transfer/space/space.css', 'transfer/space/exhibit.js', 'transfer/space/orbits.js',
+    ...['earth','mars','sun','galaxy'].map(name=>`transfer/space/maps/${name}.webp`),
     'materials/mer-cells.png', 'materials/mer-cells-normal.png', 'materials/blanket-normal.jpg']) {
     await copy(path.join(repository, 'projects', 'mars-rover', file), path.join(output, 'scenes', 'mars-rover', file));
   }

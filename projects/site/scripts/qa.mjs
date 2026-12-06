@@ -11,7 +11,7 @@ import { checkCampusInspection, checkCampusExpansion, checkCampusZijing, checkCa
 
 const screenshots = path.resolve(import.meta.dirname, '..', 'qa');
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.glb': 'model/gltf-binary' };
+  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.glb': 'model/gltf-binary' };
 const server = createServer(async (request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
   const relative = pathname.slice('/GenWorld/'.length);
@@ -113,11 +113,25 @@ try {
       await frame.click('#btnExplode');
       await frame.waitForFunction(() => __marsDemo.state.explodeVal > .98);
       await frame.click('#transferLink');
-      await frame.waitForSelector('[data-stage="3"]');
+      await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#gap')?.textContent.endsWith('AU'));
       await frame.click('[data-stage="3"]');
       assert.equal(await frame.$eval('#gap', el => el.textContent), '0.00 AU');
       await frame.click('#aligned');
       assert.equal(await frame.$eval('#gap', el => el.textContent), '1.15 AU');
+      await frame.click('#space');
+      await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#sky'));
+      assert.equal(await frame.$eval('#Q',el=>el.textContent),'1.666 AU');
+      await frame.click('[data-look="earth"]');
+      await frame.click('[data-look="top"]');
+      await frame.click('[data-measure="earth"]');
+      assert.equal(await frame.$eval('#q',el=>el.textContent),'0.983 AU');
+      await frame.click('[data-step="arrival"]');
+      await frame.waitForFunction(()=>document.querySelector('[data-step="arrival"]').getAttribute('aria-pressed')==='true');
+      assert.equal(await frame.$eval('#gap',el=>el.textContent),'0.00 AU');
+      await frame.click('[data-model="ideal"]');
+      assert.equal(await frame.$eval('#Q',el=>el.textContent),'1.000 AU');
+      await frame.click('#flat');
+      await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#progress'));
       await frame.click('#back');
       await frame.waitForFunction(() => window.__marsDemo?.state.activeId === 'zhurong');
     } else {
