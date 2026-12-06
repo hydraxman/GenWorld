@@ -55,6 +55,8 @@ export async function buildSite() {
     ['node_modules/p5/lib/p5.min.js', 'scenes/wind-print/vendor/p5.min.js'],
     ['node_modules/p5/lib/p5.js', 'scenes/wind-print/vendor/p5.js'],
     ['node_modules/p5/license.txt', 'scenes/wind-print/vendor/LICENSE.txt'],
+    ['projects/mars-rover/index.html', 'scenes/mars-rover/index.html'],
+    ['projects/microduck/index.html', 'scenes/microduck/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
   for (const file of ['campus.json', 'provenance.json', 'gongzi-source.json', 'second-gate-anchor.json', 'old-library-match.json', 'landscape-evidence.json']) {
     await copy(path.join(repository, 'projects', 'tsinghua-campus', 'data', file),

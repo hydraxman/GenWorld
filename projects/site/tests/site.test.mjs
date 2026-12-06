@@ -31,6 +31,8 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'knowledge-prototype/app.js', 'knowledge-prototype/data.js', 'knowledge-prototype/style.css',
       'knowledge-prototype/fish.svg', 'knowledge-prototype/snake.svg',
       'knowledge-prototype/framework.svg'].map(file => `scenes/knowledge-atlas/${file}`),
+    'scenes/mars-rover/index.html',
+    'scenes/microduck/index.html',
   ].sort();
   assert.equal(publishedCampusChunks.length, 2, 'Only the deferred exporter and shared runtime are separate chunks');
   for (const file of publishedCampusChunks) assert.match(file, /^scenes\/campus\/assets\/chunks\/(?:chunk|GLTFExporter)-[A-Z0-9]{8}\.js$/);
@@ -41,9 +43,9 @@ test('every entry opens a distinct route under the repository subpath', async ()
   const home = await read('index.html');
   const preview = await read('scene.html');
   const base = new URL('https://example.test/GenWorld/');
-  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas']);
-  assert.equal(new Set(scenes.map(scene => scene.source)).size, 5);
-  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05']);
+  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas', 'mars-rover', 'microduck']);
+  assert.equal(new Set(scenes.map(scene => scene.source)).size, 7);
+  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05', '06', '07']);
   for (const scene of scenes) {
     assert.ok(home.includes(`href="scene.html?scene=${scene.id}"`));
     assert.ok(preview.includes(`data-scene="${scene.id}"`));

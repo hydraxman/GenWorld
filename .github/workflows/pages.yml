@@ -11,6 +11,8 @@ on:
       - projects/shunde/**
       - projects/tsinghua-campus/**
       - projects/wind-print/**
+      - projects/mars-rover/**
+      - projects/microduck/**
       - shared/**
       - package.json
       - package-lock.json

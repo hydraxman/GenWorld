@@ -29,4 +29,16 @@ export const scenes = [
     detail: '24个知识点 · 9种交互 · 论文灵感',
     source: 'scenes/knowledge-atlas/', number: '05',
   },
+  {
+    id: 'mars-rover', title: '毅力号火星车', english: 'PERSEVERANCE · MARS',
+    category: '航天 × 机构解剖', description: '在杰泽罗陨石坑火星地貌上六轮巡航、展开机械臂，并与机智号伴飞，支持渐进分层拆解。',
+    detail: 'NASA 官方模型 · 6轮独立驱动 · 21组分层拆解',
+    source: 'scenes/mars-rover/', number: '06',
+  },
+  {
+    id: 'microduck', title: '可爱鸭知识解剖台', english: 'XGO-DUCK · ONE-PERSON LAB',
+    category: '具身智能 × 硬件教学', description: '从 XGO-Duck 双足机器人拆开左踝马达剖面与 V1.1 扩展板，在四层知识空间与防错工装中联动验证。',
+    detail: '15自由度双足 · 马达剖面 · 电路线束联动',
+    source: 'scenes/microduck/', number: '07',
+  },
 ];
