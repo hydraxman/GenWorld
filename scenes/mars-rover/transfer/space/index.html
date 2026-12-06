@@ -12,7 +12,7 @@
 <header class="dock"><a id="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车展区</a>
   <nav aria-label="轨道展区"><a id="flat" href="../">二维原理图</a><span aria-current="page">三维轨道馆</span></nav></header>
 <main>
-  <div class="opening"><div><h1>地火航线：霍曼转移</h1><p>地球已带着飞船绕太阳飞行。要去火星，为什么不直奔眼前的那颗红色行星？</p></div>
+  <div class="opening"><div><h1>地火航线：霍曼转移</h1><p>去火星为什么要绕半个大椭圆？1925 年德国工程师瓦尔特·霍曼算出了最省燃料的答案。</p></div>
     <div class="switch" role="group" aria-label="轨道模型">
       <button type="button" data-model="elliptic" aria-pressed="true">行星椭圆</button><button type="button" data-model="ideal" aria-pressed="false">理想圆轨道</button>
     </div>
@@ -31,16 +31,16 @@
         <div class="stage-foot"><span id="legend" class="legend"><i class="earth"></i>地球轨道 <i class="mars"></i>火星轨道 <i class="ship"></i>转移弧</span><span id="objectSource" hidden></span><span id="scale">轨道距离同比例 · 天体已放大</span></div>
         <div id="loading" role="status">正在加载三维星图与天体影像…</div>
       </div>
-      <div class="lens"><span>近看天体</span><div role="group" aria-label="天体特写">
-        <button type="button" data-look="sun" aria-pressed="false">太阳</button><button type="button" data-look="earth" aria-pressed="false">地球</button><button type="button" data-look="mars" aria-pressed="false">火星</button></div><small id="lensHelp">拖动旋转 · 滚轮缩放</small></div>
+      <div class="lens"><span>近看</span><div role="group" aria-label="天体与飞船特写">
+        <button type="button" data-look="sun" aria-pressed="false">太阳</button><button type="button" data-look="earth" aria-pressed="false">地球</button><button type="button" data-look="mars" aria-pressed="false">火星</button><button type="button" data-look="ship" aria-pressed="false">飞船</button></div><small id="lensHelp">拖动旋转 · 滚轮缩放</small></div>
       <div class="transport"><button id="play" type="button" aria-pressed="false" disabled>播放飞行</button>
         <label for="time">飞行时间 <output id="timeRead" for="time">—</output></label>
         <input id="time" type="range" min="0" max="1000" value="0" step="1" disabled>
       </div>
     </section>
     <aside class="notes">
-      <section><h2>为什么走半个椭圆？</h2>
-        <p>飞船已有地球约 <b>30 km/s</b> 的公转速度。理想霍曼轨道在两端相切，两次点火都沿公转方向，不必额外转向；中途靠太阳引力滑行。它省推进剂，代价是单程约九个月，并不是最快。</p>
+      <section><h2>霍曼为什么要走这条路？</h2>
+        <p>太空里燃料最贵——按火箭方程，多要一点速度，起飞重量就得成倍暴涨。飞船离开地球前已自带约 <b>30 km/s</b> 的公转速度，霍曼的妙处在于顺势借力：只在出发时沿公转方向推一把，把轨道远端“甩”到火星轨道，中途关机靠太阳引力滑行，抵达时再补一脚追上火星。</p>
         <div class="steps" role="group" aria-label="飞行阶段"><button data-step="launch" type="button">出发</button><button data-step="coast" type="button">滑行</button><button data-step="arrival" type="button">会合</button></div>
         <p id="stageText"></p>
         <dl class="flight-read"><div><dt>飞船距火星</dt><dd id="gap">—</dd></div><div><dt id="vLabel">日心速度</dt><dd id="velocity">—</dd></div></dl>
@@ -53,10 +53,9 @@
       </section>
     </aside>
   </div>
-  <details id="sources"><summary>轨道假设、天体比例与影像来源</summary>
-    <p>“行星椭圆”采用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，用地月质心近似地球，以地球轨道面近似黄道；火星轨道倾角约 1.85°。若长半轴为 a、偏心率为 e，近日距离为 a(1−e)，远日距离为 a(1+e)。所以即使轮廓很像圆，太阳离两端的距离也不相等。1 AU 约为 1.496 亿千米。</p>
-    <p>这里人为选择出发相位，让飞船在火星穿过黄道的交点与它相遇。金色弧线是真正以太阳为焦点的半椭圆，但它在偏心、倾斜的行星轨道上不一定两端都相切，也并非最优解或某次任务的星历。切到“理想圆轨道”才是严格的两次切向变速霍曼模型。在两次瞬时变速、共面圆轨道条件下，它省速度增量而非省时间。这里不模拟地球逃逸、绕火捕获或着陆。<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础：轨道与航迹</a></p>
-    <p>太阳使用 SDO/AIA 的 30.4 nm 极紫外日面，固定展示望远镜实际看到的一面，不推造背面。银河来自 WISE 红外全天拼图；两者都是波段配色，并非肉眼所见。地球和火星分别使用 Blue Marble 与 Viking 的全球拼接影像。天体显示直径放大，星空方向不是某天的星历。<a id="imageCredits" href="../../../../credits.html#orbital-imagery">影像制作团队与原图</a>。</p>
+  <details id="sources"><summary>轨道数据、模型边界与影像来源</summary>
+    <p>行星椭圆采用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，含火星约 1.85° 倾角；1 AU ≈ 1.496 亿千米。为便于演示，出发相位设定在火星升交点会合，非特定日期星历；“理想圆轨道”为严格共面双切霍曼解。不模拟地球逃逸与绕火捕获。参考：<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础</a>。</p>
+    <p>天体直径已放大以便观察。太阳为 SDO/AIA 30.4 nm 极紫外日面，银河背景为 WISE 红外全天图，地球与火星分别为 Blue Marble 与 Viking 全球拼图。<a id="imageCredits" href="../../../../credits.html#orbital-imagery">查看影像署名与原图</a>。</p>
   </details>
   <noscript><p>三维展区需要 JavaScript。仍可阅读上方的轨道假设与解释。</p></noscript>
 </main>
