@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1219">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./space.css">
+<title>地火航线 · 霍曼转移三维轨道馆 | GenWorld</title>
+</head>
+<body>
+<header class="dock"><a id="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车展区</a>
+  <nav aria-label="轨道展区"><a id="flat" href="../">二维原理图</a><span aria-current="page">三维轨道馆</span></nav></header>
+<main>
+  <div class="opening"><div><h1>地火航线：霍曼转移</h1><p>地球已带着飞船绕太阳飞行。要去火星，为什么不直奔眼前的那颗红色行星？</p></div>
+    <div class="switch" role="group" aria-label="轨道模型">
+      <button type="button" data-model="elliptic" aria-pressed="true">行星椭圆</button><button type="button" data-model="ideal" aria-pressed="false">理想圆轨道</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section class="atlas" aria-label="可旋转的日心轨道模型">
+      <div id="stage">
+        <canvas id="sky" tabindex="0" aria-label="日心三维模型；拖动旋转，滚轮或双指缩放，或使用视角和天体按钮"></canvas>
+        <div id="pins" aria-hidden="true"></div>
+        <div class="stage-head">
+          <div class="switch float" role="group" aria-label="相机视角">
+            <button type="button" data-look="wide" aria-pressed="true">立体全景</button><button type="button" data-look="top" aria-pressed="false">黄道俯视</button>
+          </div>
+          <button id="apsides" class="float" type="button" aria-pressed="true">标示近 / 远日点</button>
+        </div>
+        <div class="stage-foot"><span id="legend" class="legend"><i class="earth"></i>地球轨道 <i class="mars"></i>火星轨道 <i class="ship"></i>转移弧</span><span id="objectSource" hidden></span><span id="scale">轨道距离同比例 · 天体已放大</span></div>
+        <div id="loading" role="status">正在加载三维星图与天体影像…</div>
+      </div>
+      <div class="lens"><span>近看天体</span><div role="group" aria-label="天体特写">
+        <button type="button" data-look="sun" aria-pressed="false">太阳</button><button type="button" data-look="earth" aria-pressed="false">地球</button><button type="button" data-look="mars" aria-pressed="false">火星</button></div><small id="lensHelp">拖动旋转 · 滚轮缩放</small></div>
+      <div class="transport"><button id="play" type="button" aria-pressed="false" disabled>播放飞行</button>
+        <label for="time">飞行时间 <output id="timeRead" for="time">—</output></label>
+        <input id="time" type="range" min="0" max="1000" value="0" step="1" disabled>
+      </div>
+    </section>
+    <aside class="notes">
+      <section><h2>为什么走半个椭圆？</h2>
+        <p>飞船已有地球约 <b>30 km/s</b> 的公转速度。理想霍曼轨道在两端相切，两次点火都沿公转方向，不必额外转向；中途靠太阳引力滑行。它省推进剂，代价是单程约九个月，并不是最快。</p>
+        <div class="steps" role="group" aria-label="飞行阶段"><button data-step="launch" type="button">出发</button><button data-step="coast" type="button">滑行</button><button data-step="arrival" type="button">会合</button></div>
+        <p id="stageText"></p>
+        <dl class="flight-read"><div><dt>飞船距火星</dt><dd id="gap">—</dd></div><div><dt id="vLabel">日心速度</dt><dd id="velocity">—</dd></div></dl>
+      </section>
+      <section class="distances"><div class="subhead"><h2>近与远，差多少？</h2><div class="switch" role="group" aria-label="测量行星">
+        <button type="button" data-measure="earth" aria-pressed="false">地球</button><button type="button" data-measure="mars" aria-pressed="true">火星</button></div></div>
+        <div class="measure"><span>近日点</span><div><i id="qBar"></i></div><output id="q">—</output></div>
+        <div class="measure"><span>远日点</span><div><i id="QBar"></i></div><output id="Q">—</output></div>
+        <p id="measureText"></p>
+      </section>
+    </aside>
+  </div>
+  <details id="sources"><summary>轨道假设、天体比例与影像来源</summary>
+    <p>“行星椭圆”采用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，用地月质心近似地球，以地球轨道面近似黄道；火星轨道倾角约 1.85°。若长半轴为 a、偏心率为 e，近日距离为 a(1−e)，远日距离为 a(1+e)。所以即使轮廓很像圆，太阳离两端的距离也不相等。1 AU 约为 1.496 亿千米。</p>
+    <p>这里人为选择出发相位，让飞船在火星穿过黄道的交点与它相遇。金色弧线是真正以太阳为焦点的半椭圆，但它在偏心、倾斜的行星轨道上不一定两端都相切，也并非最优解或某次任务的星历。切到“理想圆轨道”才是严格的两次切向变速霍曼模型。在两次瞬时变速、共面圆轨道条件下，它省速度增量而非省时间。这里不模拟地球逃逸、绕火捕获或着陆。<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础：轨道与航迹</a></p>
+    <p>太阳使用 SDO/AIA 的 30.4 nm 极紫外日面，固定展示望远镜实际看到的一面，不推造背面。银河来自 WISE 红外全天拼图；两者都是波段配色，并非肉眼所见。地球和火星分别使用 Blue Marble 与 Viking 的全球拼接影像。天体显示直径放大，星空方向不是某天的星历。<a id="imageCredits" href="../../../../credits.html#orbital-imagery">影像制作团队与原图</a>。</p>
+  </details>
+  <noscript><p>三维展区需要 JavaScript。仍可阅读上方的轨道假设与解释。</p></noscript>
+</main>
+<script src="../../vendor/three-bundle.js"></script><script type="module" src="./exhibit.js"></script>
+</body></html>
