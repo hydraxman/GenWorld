@@ -114,10 +114,28 @@ try {
       await frame.waitForFunction(() => __marsDemo.state.explodeVal > .98);
       await frame.click('#transferLink');
       await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#gap')?.textContent.endsWith('AU'));
+      const radialRanges=await frame.evaluate(()=>{
+        const sun=document.querySelector('#diagram circle[fill="url(#sunlight)"]');
+        return ['earthOrbit','marsOrbit'].map(id=>{
+          const orbit=document.getElementById(id),length=orbit.getTotalLength();
+          const radii=Array.from({length:360},(_,i)=>{
+            const {x,y}=orbit.getPointAtLength(length*i/360);
+            return Math.hypot(x-sun.cx.baseVal.value,y-sun.cy.baseVal.value);
+          });
+          return Math.max(...radii)/Math.min(...radii);
+        });
+      });
+      assert.ok(Math.abs(radialRanges[0]-1.034)<.002 && Math.abs(radialRanges[1]-1.206)<.002,
+        `2D heliocentric orbits lost their actual eccentricities: ${radialRanges}`);
+      await frame.click('[data-stage="2"]');
+      assert.ok(await frame.evaluate(()=>{
+        const [a,b]=['#earth text','#ship text'].map(s=>document.querySelector(s).getBoundingClientRect());
+        return a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top;
+      }), 'Earth and spacecraft labels should be distinguishable during coast');
       await frame.click('[data-stage="3"]');
       assert.equal(await frame.$eval('#gap', el => el.textContent), '0.00 AU');
       await frame.click('#aligned');
-      assert.equal(await frame.$eval('#gap', el => el.textContent), '1.15 AU');
+      assert.equal(await frame.$eval('#gap', el => el.textContent), '0.76 AU');
       await frame.click('#space');
       await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#sky'));
       assert.equal(await frame.$eval('#Q',el=>el.textContent),'1.666 AU');

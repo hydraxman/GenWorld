@@ -60,3 +60,15 @@ test('the near-Hohmann example meets a moving inclined Mars at its node, not its
   const end=flight(systems.elliptic,1);
   assert.ok(Math.abs(end.mars.v[2]-end.ship.v[2])>.4, 'arrival has a real out-of-plane velocity mismatch (km/s)');
 });
+
+test('the aligned-launch experiment changes only Mars’s phase on its inclined ellipse', () => {
+  const s=systems.elliptic, start=flight(s,0,true), end=flight(s,1,true), window=flight(s,1);
+  const longitude=p=>Math.atan2(p[1],p[0]);
+  near(longitude(start.mars.p)-longitude(start.earth.p),0,1e-9);
+  near(start.mars.p[2],0,1e-9);
+  for(const f of [0,.5,1]){
+    const nominal=flight(s,f),aligned=flight(s,f,true);
+    assert.deepEqual(aligned.ship,nominal.ship);assert.deepEqual(aligned.earth,nominal.earth);
+  }
+  near(Math.hypot(...end.mars.p.map((v,i)=>v-window.ship.p[i])),.75728,.00002);
+});

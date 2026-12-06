@@ -19,9 +19,9 @@ function meanAtTrue(nu,e){
   return E-e*sin(E);
 }
 export const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
-export function flight(s,f){
+export function flight(s,f,aligned=false){
   const day=Math.min(1,Math.max(0,f))*s.days;
-  return { day, earth:stateAt(s.earth,s.start+day*s.earth.n), mars:stateAt(s.mars,s.mars0+day*s.mars.n),
+  return { day, earth:stateAt(s.earth,s.start+day*s.earth.n), mars:stateAt(s.mars,(aligned?s.alignedMars0:s.mars0)+day*s.mars.n),
     ship:stateAt(s.arc,day*s.arc.n) };
 }
 function rendezvous(earth,mars){
@@ -33,7 +33,10 @@ function rendezvous(earth,mars){
   const r1=Math.hypot(...stateAt(earth,start).p),r2=Math.hypot(...stateAt(mars,arrival).p);
   const arc=orbit((r1+r2)/2,(r2-r1)/(r2+r1),0,0,launch);
   const days=PI/arc.n;
-  const s={earth,mars,arc,days,start,mars0:arrival-mars.n*days};
+  // Earth departs on the descending-node ray of Mars: putting Mars there
+  // aligns the heliocentric directions without rotating either orbit.
+  const alignedMars0=meanAtTrue((launch-mars.peri)*rad,mars.e);
+  const s={earth,mars,arc,days,start,mars0:arrival-mars.n*days,alignedMars0};
   const from=flight(s,0),to=flight(s,1);
   return {...s,dv1:distance(from.ship.v,from.earth.v),dv2:distance(to.mars.v,to.ship.v)};
 }

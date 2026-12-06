@@ -15,7 +15,7 @@
 
 ## 地火转移实验
 
-以太阳为焦点、以 AU 为单位建立共面圆轨道。飞船轨迹相切于地球和火星的轨道，用开普勒方程从**经过时间**求位置，而非匀角速画半圈。切换发射相位不改变转移椭圆；在第 259 天对照会合与错过。第二次变速用于匹配日心公转速度，并非进入绕火轨道；不复现天问一号的实际航迹。教学参考：[NASA · Trajectories](https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/)。
+二维原理图是三维馆行星椭圆模型的黄道面正投影，两者共用轨道根数、开普勒传播和转移弧；不为凸显差异而夸大偏心率。可标示地球或火星的近日点、远日点，读数按空间距离给出。相位实验只改变火星的初始位置：本例中火星领先约 27.3° 时在约 252 天后会合，同向出发则相距约 0.76 AU。它展示的是近霍曼转移，不是某次任务的实际航迹。教学参考：[NASA · Trajectories](https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/)。
 
 在仓库根目录运行 `node --test projects/mars-rover/*.test.mjs`、`npm run test:pages`。构建后以 `PAGES_SCENE=mars-rover` 运行 `npm run qa:pages`，可检查站内预览中的拆解、两个发射窗口和返回车辆。
 
