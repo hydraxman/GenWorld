@@ -31,7 +31,9 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'knowledge-prototype/app.js', 'knowledge-prototype/data.js', 'knowledge-prototype/style.css',
       'knowledge-prototype/fish.svg', 'knowledge-prototype/snake.svg',
       'knowledge-prototype/framework.svg'].map(file => `scenes/knowledge-atlas/${file}`),
-    'scenes/mars-rover/index.html',
+    ...['index.html', 'models/perseverance.glb', 'models/ingenuity.glb', 'models/curiosity.glb',
+      'models/mer_spirit_opportunity.glb', 'vendor/three-bundle.js',
+      'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'].map(file => `scenes/mars-rover/${file}`),
     'scenes/microduck/index.html',
   ].sort();
   assert.equal(publishedCampusChunks.length, 2, 'Only the deferred exporter and shared runtime are separate chunks');

@@ -56,6 +56,13 @@ export async function buildSite() {
     ['node_modules/p5/lib/p5.js', 'scenes/wind-print/vendor/p5.js'],
     ['node_modules/p5/license.txt', 'scenes/wind-print/vendor/LICENSE.txt'],
     ['projects/mars-rover/index.html', 'scenes/mars-rover/index.html'],
+    ['projects/mars-rover/models/perseverance.glb', 'scenes/mars-rover/models/perseverance.glb'],
+    ['projects/mars-rover/models/ingenuity.glb', 'scenes/mars-rover/models/ingenuity.glb'],
+    ['projects/mars-rover/models/curiosity.glb', 'scenes/mars-rover/models/curiosity.glb'],
+    ['projects/mars-rover/models/mer_spirit_opportunity.glb', 'scenes/mars-rover/models/mer_spirit_opportunity.glb'],
+    ['projects/mars-rover/vendor/three-bundle.js', 'scenes/mars-rover/vendor/three-bundle.js'],
+    ['projects/mars-rover/vendor/draco/draco_wasm_wrapper.js', 'scenes/mars-rover/vendor/draco/draco_wasm_wrapper.js'],
+    ['projects/mars-rover/vendor/draco/draco_decoder.wasm', 'scenes/mars-rover/vendor/draco/draco_decoder.wasm'],
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
   for (const file of ['campus.json', 'provenance.json', 'gongzi-source.json', 'second-gate-anchor.json', 'old-library-match.json', 'landscape-evidence.json']) {

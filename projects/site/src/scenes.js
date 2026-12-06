@@ -30,9 +30,9 @@ export const scenes = [
     source: 'scenes/knowledge-atlas/', number: '05',
   },
   {
-    id: 'mars-rover', title: '毅力号火星车', english: 'PERSEVERANCE · MARS',
-    category: '航天 × 机构解剖', description: '在杰泽罗陨石坑火星地貌上六轮巡航、展开机械臂，并与机智号伴飞，支持渐进分层拆解。',
-    detail: 'NASA 官方模型 · 6轮独立驱动 · 21组分层拆解',
+    id: 'mars-rover', title: '火星车车队解剖台', english: 'MARS ROVER FLEET',
+    category: '航天 × 机构对比', description: '在杰泽罗陨石坑真实火星地貌上，自由切换毅力号、祝融号、好奇号、勇气/机遇号及全队 1:1 同框对比，支持巡航与分层拆解。',
+    detail: '4车+机智号 · 主动/被动悬架 · 分层拆解',
     source: 'scenes/mars-rover/', number: '06',
   },
   {
