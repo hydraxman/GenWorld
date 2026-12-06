@@ -5181,6 +5181,8 @@ three/build/three.module.js:
 
   const rotor1 = heliModel.getObjectByName('rotors_01');
   const rotor2 = heliModel.getObjectByName('rotors_02');
+  const rotorMastAxis = new THREE.Vector3(1, 0, 0); // bus local +X maps to world +Y (vertical mast shaft)
+  const rotorStepQ = new THREE.Quaternion();
   const heliBasePos = new THREE.Vector3(2.55, 0, 1.35);
   heliRoot.position.set(heliBasePos.x, marsHeight(heliBasePos.x, heliBasePos.z), heliBasePos.z);
 
@@ -5471,8 +5473,8 @@ three/build/three.module.js:
       heliRoot.position.y = THREE.MathUtils.lerp(heliRoot.position.y, hoverY, 1 - Math.exp(-3.0 * dt));
       heliRoot.rotation.z = Math.sin(heliPhase * 1.4) * 0.05;
       heliRoot.rotation.x = Math.cos(heliPhase * 1.1) * 0.04;
-      if (rotor1) rotor1.rotation.y += dt * 36;
-      if (rotor2) rotor2.rotation.y -= dt * 36;
+      if (rotor1) rotor1.quaternion.premultiply(rotorStepQ.setFromAxisAngle(rotorMastAxis, dt * 36));
+      if (rotor2) rotor2.quaternion.premultiply(rotorStepQ.setFromAxisAngle(rotorMastAxis, -dt * 36));
     } else {
       const gh = marsHeight(heliRoot.position.x, heliRoot.position.z);
       heliRoot.position.y = THREE.MathUtils.lerp(heliRoot.position.y, gh, 1 - Math.exp(-3.5 * dt));
