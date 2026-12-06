@@ -249,7 +249,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     </div>
     <div class="ins-body">
       <div class="telemetry">
-        <div class="metric"><small>巡航状态</small><b id="telSpeed">4.2 cm/s</b></div>
+        <div class="metric"><small>演示行驶速度</small><b id="telSpeed">—</b></div>
         <div class="metric"><small>俯仰 / 横滚</small><b id="telTilt" class="warm">0.0° / 0.0°</b></div>
         <div class="metric"><small id="telExtraLabel">机智号旋翼</small><b id="telExtra">2537 RPM</b></div>
       </div>
@@ -262,6 +262,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       </div>
 
       <div class="hint-foot">
+        巡航速度为演示速度。六轮按沙面和露岩的几何接触调整高度，车身随坡面倾斜；不模拟松沙沉陷、打滑或真实悬架受力。<br>
         模型来源：毅力号、机智号、好奇号、勇气/机遇号均采用 NASA 官方 3D Resources / Science 公有领域模型（真实 1:1 比例）；中国「祝融号」依据天问一号公开总体尺寸（3.3m 四翼展、240 kg、主动悬架）精建，用于主动/被动悬架与核动力/太阳能方案教学对比。
       </div>
     </div>
@@ -475,10 +476,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       uniform vec3 uSunDir,uZenith,uMid,uHorizon,uGround; varying vec3 vDir;
       void main(){
         vec3 d=normalize(vDir); float h=d.y;
-        vec3 col = h>=0.0 ? mix(mix(uHorizon,uMid,smoothstep(0.0,0.28,h)),uZenith,smoothstep(0.22,0.85,h)) : mix(uHorizon,uGround,smoothstep(0.0,-0.25,h));
+        vec3 col = h>=0.0 ? mix(mix(uHorizon,uMid,smoothstep(0.0,0.28,h)),uZenith,smoothstep(0.22,0.85,h)) : mix(uHorizon,uGround,smoothstep(0.0,0.25,-h));
         float sunAmt=max(dot(d,normalize(uSunDir)),0.0);
         col += vec3(0.95,0.88,0.82)*pow(sunAmt,140.0)*1.1 + vec3(0.86,0.72,0.62)*pow(sunAmt,14.0)*0.28;
         gl_FragColor=vec4(col,1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `
   });
@@ -519,6 +522,24 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     return h;
   }
 
+  const routeRadius=8.2;
+  // Sample the actual two triangles in a PlaneGeometry cell, not the smooth source function.
+  function gridSurface(p,n,u,v){
+    u=THREE.MathUtils.clamp(u,0,n-1e-8);v=THREE.MathUtils.clamp(v,0,n-1e-8);
+    const i=Math.floor(u),j=Math.floor(v),a=j*(n+1)+i,b=a+n+1;
+    const x=u-i,z=v-j;
+    return x+z<=1?p.getY(a)*(1-x-z)+p.getY(a+1)*x+p.getY(b)*z
+      :p.getY(b+1)*(x+z-1)+p.getY(a+1)*(1-z)+p.getY(b)*(1-x);
+  }
+  function wheelSupport(x,z,yaw,radius,halfWidth,height) {
+    let axle=-Infinity;
+    const s=Math.sin(yaw),c=Math.cos(yaw);
+    for(const lateral of [-halfWidth,0,halfWidth])for(let step=-4;step<=4;step++){
+      const t=step*.21,along=radius*t;
+      axle=Math.max(axle,height(x+c*lateral+s*along,z-s*lateral+c*along)+radius*Math.sqrt(1-t*t));
+    }
+    return axle;
+  }
   function makeMarsTextures() {
     const size = 512, c = document.createElement('canvas'); c.width = c.height = size;
     const ctx = c.getContext('2d');
@@ -539,7 +560,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     }
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(15, 15); map.anisotropy = 8;
-    const bump = new THREE.CanvasTexture(c);
+    const relief=document.createElement('canvas');relief.width=relief.height=size;
+    const reliefCtx=relief.getContext('2d'),pixels=reliefCtx.createImageData(size,size);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const a=x*2*Math.PI/size,b=y*2*Math.PI/size,i=(y*size+x)*4;
+      const grain=128+32*Math.sin(14*b+2.5*Math.sin(3*a)+Math.cos(a+b))+36*(rand()-.5);
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=grain;pixels.data[i+3]=255;
+    }
+    reliefCtx.putImageData(pixels,0,0);
+    const bump = new THREE.CanvasTexture(relief);
     bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(15, 15);
     return { map, bump };
   }
@@ -551,10 +580,35 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   for (let i = 0; i < tPos.count; i++) tPos.setY(i, marsHeight(tPos.getX(i), tPos.getZ(i)));
   terrainGeo.computeVertexNormals();
   const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
-    map: marsTex.map, bumpMap: marsTex.bump, bumpScale: 0.14, roughness: 0.94, metalness: 0.02
+    map: marsTex.map, bumpMap: marsTex.bump, bumpScale: 0.035, roughness: 0.97, metalness: 0
   }));
   terrainMesh.receiveShadow = true;
   scene.add(terrainMesh);
+  const sand=(x,z)=>gridSurface(tPos,160,(x+70)*160/140,(z+70)*160/140);
+  const slabs=[];
+  for(const [angle,offset,rx,rz,rise] of [[.32,.85,.85,.73,.105],[.89,-.75,.83,.72,.12],[2,.12,1.6,.92,.14],[3.6,.72,.85,1.05,.13],[5.3,-.72,.94,.67,.10]]){
+    const x=Math.cos(angle)*(routeRadius+offset)-routeRadius,z=Math.sin(angle)*(routeRadius+offset);
+    const n=14,g=new THREE.PlaneGeometry(2*rx,2*rz,n,n);g.rotateX(-Math.PI/2);
+    const p=g.attributes.position,colors=[];
+    for(let i=0;i<p.count;i++){
+      const u=p.getX(i)/rx,v=p.getZ(i)/rz;
+      const y=rise*Math.max(0,1-u*u-v*v)*(.93+.14*Math.sin(4*u+5*v)+.07*Math.cos(8*v-3*u));
+      p.setY(i,sand(x+p.getX(i),z+p.getZ(i))+y-.014);
+      const k=.82+.14*Math.sin(u*7+v*4)+.06*Math.cos(v*8);colors.push(.17*k,.074*k,.042*k);
+    }
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+    const rock=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,flatShading:true}));
+    rock.name='Route outcrop';rock.position.set(x,0,z);rock.castShadow=rock.receiveShadow=true;scene.add(rock);
+    slabs.push({x,z,rx,rz,p,n});
+  }
+  function surfaceHeight(x,z){
+    let h=sand(x,z);
+    for(const s of slabs){
+      const u=(x-s.x)/s.rx,v=(z-s.z)/s.rz;
+      if(Math.abs(u)<=1&&Math.abs(v)<=1)h=Math.max(h,gridSurface(s.p,s.n,(u+1)*s.n/2,(v+1)*s.n/2));
+    }
+    return h;
+  }
 
   // Instanced Martian Boulders (keeping origin showcase pad & cruise loop clear)
   (function buildRocks() {
@@ -565,17 +619,17 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       p.setXYZ(i, x * n, y * n * 0.62, z * n);
     }
     g.computeVertexNormals();
-    const inst = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x6f402b, roughness: 0.9, metalness: 0.05 }), 115);
+    const inst = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xc7b5a1, roughness: 0.95, metalness: 0 }), 115);
     inst.castShadow = inst.receiveShadow = true;
     let seed = 4242; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const dummy = new THREE.Object3D(), col = new THREE.Color();
     let placed = 0;
     while (placed < 115) {
       const ang = rand() * Math.PI * 2, dist = 7.6 + rand() * 38;
-      if (Math.abs(dist - 8.2) < 1.9) continue;
       const x = Math.cos(ang) * dist, z = Math.sin(ang) * dist;
       const s = (dist > 16 ? 0.35 : 0.16) + rand() * (dist > 16 ? 1.4 : 0.4);
-      dummy.position.set(x, marsHeight(x, z) + s * 0.22, z);
+      if(Math.abs(Math.hypot(x+routeRadius,z)-routeRadius)<2.1+s*1.5)continue;
+      dummy.position.set(x, sand(x, z) - s * 0.06, z);
       dummy.rotation.set(rand() * 0.5, rand() * Math.PI * 2, rand() * 0.5);
       dummy.scale.set(s * (0.8 + rand() * 0.6), s * (0.55 + rand() * 0.45), s * (0.8 + rand() * 0.6));
       dummy.updateMatrix(); inst.setMatrixAt(placed, dummy.matrix);
@@ -704,9 +758,39 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         spinPivot.add(m);
       }
       parentGroup.add(steerPivot);
-      units.push({ key: k, side: b.side, row: b.row, steerPivot, spinPivot });
+      units.push({ key: k, side: b.side, row: b.row, steerPivot, spinPivot,
+        radius:(box.max.y-box.min.y)/2,halfWidth:(box.max.x-box.min.x)/2 });
     }
     return units;
+  }
+
+  // MER shares one material between the six tires and the non-rotating suspension.
+  // Classify whole connected shells (welding UV seams), never slice through a strut.
+  function extractMerTires(mesh){
+    const g=mesh.geometry,p=g.attributes.position,idx=g.index.array,parents=[],ids=[],seen=new Map();
+    function root(i){while(parents[i]!==i){parents[i]=parents[parents[i]];i=parents[i]}return i}
+    for(let i=0;i<p.count;i++){
+      const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e5)).join(',');
+      if(!seen.has(k)){seen.set(k,parents.length);parents.push(parents.length)}
+      ids.push(seen.get(k));
+    }
+    for(let i=0;i<idx.length;i+=3){
+      const a=root(ids[idx[i]]);parents[root(ids[idx[i+1]])]=a;parents[root(ids[idx[i+2]])]=a;
+    }
+    const boxes=new Map(),v=new THREE.Vector3();
+    for(let i=0;i<p.count;i++){
+      const k=root(ids[i]);if(!boxes.has(k))boxes.set(k,new THREE.Box3());
+      boxes.get(k).expandByPoint(v.fromBufferAttribute(p,i));
+    }
+    const tires=new Set();
+    for(const [k,b] of boxes){
+      const c=b.getCenter(v),mid=Math.abs(c.z)<.35,ax=mid?.48:.53,az=mid?-.105:Math.sign(c.z)*.605;
+      if(Math.abs(Math.abs(c.x)-ax)<.085&&Math.abs(c.z-az)<.085&&b.min.y>=-.01&&b.max.y<=.265&&b.max.z-b.min.z<=.28)tires.add(k);
+    }
+    const roll=[],fixed=[];
+    for(let i=0;i<idx.length;i+=3)(tires.has(root(ids[idx[i]]))?roll:fixed).push(idx[i],idx[i+1],idx[i+2]);
+    const tg=g.clone();tg.setIndex(roll);g.setIndex(fixed);
+    const m=new THREE.Mesh(tg,mesh.material);return splitSixWheelsFromMeshes([m],mesh.parent,.35);
   }
 
   // --- STUDIO-GRADE PROCEDURAL ZHURONG (祝融号 · 天问一号) ---
@@ -1017,11 +1101,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         tex_instruments: [0.18, 0.72, -0.25], Silver: [0.22, 0.68, -0.25],
         tex_arm: [0, 0.12, 0.58], tex_body_n: [0, 0.22, 0], tex_suspension_n: [0, -0.26, 0]
       };
+      let suspension;
       model.traverse(o => {
         if (!o.isMesh) return;
         const mName = o.material?.name || '';
         if (layerDeltas[mName]) explodeNodes.push({ obj: o, base: o.position.clone(), delta: new THREE.Vector3(...layerDeltas[mName]) });
+        if(mName==='tex_suspension_n')suspension=o;
       });
+      if(suspension)wheelUnits=extractMerTires(suspension);
       anchors = { '勇气/机遇号太阳翼': model };
     }
 
@@ -1241,6 +1328,49 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   await switchRover('perseverance');
   window.__sceneReady = true;
 
+  // Quasi-static contact, not a dynamics solver: fit the hull to the six support
+  // heights, then take up the residual at each hub. Use the imported axle frame.
+  const contactPoint=new THREE.Vector3();
+  function settleRig(rig,dt,t){
+    const root=rig.root,ws=rig.wheelUnits,e=state.explodeVal;
+    root.rotation.order='YXZ';root.rotation.y=state.roverYaw;
+    if(!rig.contact){
+      root.updateWorldMatrix(true,true);
+      rig.contact=ws.map(w=>{
+        const point=root.worldToLocal(w.steerPivot.getWorldPosition(new THREE.Vector3()));
+        return {point,r:w.radius??(rig.wheelRadius+.008),width:w.halfWidth??.083};
+      });
+    }
+    const samples=rig.contact,s=Math.sin(root.rotation.y),c=Math.cos(root.rotation.y);
+    let mx=0,mz=0,my=0;
+    samples.forEach((p,i)=>{
+      const {x,z}=p.point;
+      p.h=wheelSupport(root.position.x+c*x+s*z,root.position.z-s*x+c*z,root.rotation.y+ws[i].steerPivot.rotation.y,p.r,p.width,surfaceHeight)-p.point.y;
+      mx+=x;mz+=z;my+=p.h;
+    });
+    const n=samples.length;mx/=n;mz/=n;my/=n;
+    let xx=0,zz=0,xz=0,xy=0,zy=0;
+    for(const p of samples){
+      const x=p.point.x-mx,z=p.point.z-mz,y=p.h-my;
+      xx+=x*x;zz+=z*z;xz+=x*z;xy+=x*y;zy+=z*y;
+    }
+    const det=xx*zz-xz*xz,sx=(xy*zz-zy*xz)/det,sz=(zy*xx-xy*xz)/det;
+    const k=1-Math.exp(-9*dt);
+    root.position.y=my-sx*mx-sz*mz;
+    root.rotation.x+=(-Math.atan(sz)*(1-e)-root.rotation.x)*k;
+    root.rotation.z+=(Math.atan(sx)*(1-e)-root.rotation.z)*k;
+    rig.applyExplode(e);
+    rig.updateSpecial(dt,t,state.specialOn);
+    if(e>=1)return;
+    root.updateWorldMatrix(true,true);
+    ws.forEach((w,i)=>{
+      const p=samples[i],hub=w.steerPivot;
+      hub.getWorldPosition(contactPoint);
+      const h=wheelSupport(contactPoint.x,contactPoint.z,root.rotation.y+hub.rotation.y,p.r,p.width,surfaceHeight);
+      contactPoint.y+=(h+.002-contactPoint.y)*(1-e);
+      hub.position.copy(hub.parent.worldToLocal(contactPoint));
+    });
+  }
   // --- MAIN LOOP ---
   let prevTime = performance.now(), telAccum = 0;
   const prevPos = new THREE.Vector3(), tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
@@ -1270,8 +1400,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       prevPos.copy(activeRig.root.position);
 
       if (state.driving && state.explodeVal < 0.02) {
-        const radius = 8.2;
-        const omega = state.driveSpeed / radius;
+        const radius = routeRadius;
+        const grade=Math.max(Math.abs(activeRig.root.rotation.x),Math.abs(activeRig.root.rotation.z));
+        const speed=state.driveSpeed/(1+5*grade); state.cruiseSpeed=speed;
+        const omega = speed / radius;
         state.driveAngle += omega * dt;
         const nx = Math.cos(state.driveAngle) * radius - radius;
         const nz = Math.sin(state.driveAngle) * radius;
@@ -1286,13 +1418,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         sunLight.position.set(nx + sunDir.x * 24, sunDir.y * 24, nz + sunDir.z * 24);
         sunLight.target.position.set(nx, 0, nz);
 
-        const dWheel = (state.driveSpeed * dt) / activeRig.wheelRadius;
-        for (const w of activeRig.wheelUnits) {
-          w.spinPivot.rotation.x += dWheel;
+        for (const [i,w] of activeRig.wheelUnits.entries()) {
+          const loc=activeRig.contact?.[i]?.point;
+          const radial=radius+(loc?.x??0), longitudinal=loc?.z??0;
+          w.spinPivot.rotation.x += omega * Math.hypot(radial,longitudinal) * dt / (w.radius??activeRig.wheelRadius);
           if (state.activeId === 'zhurong' && state.specialOn) {
             w.steerPivot.rotation.y = -crabYawOffset;
-          } else if (w.row === 'F') w.steerPivot.rotation.y = 0.13;
-          else if (w.row === 'R') w.steerPivot.rotation.y = -0.13;
+          } else if (w.row !== 'M') w.steerPivot.rotation.y = -Math.atan2(longitudinal,radial);
           else w.steerPivot.rotation.y = 0;
         }
         puffTimer += dt;
@@ -1300,7 +1432,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
           puffTimer = 0;
           if (activeRig.wheelUnits.length) {
             for (const w of activeRig.wheelUnits) {
-              if (w.row === 'R') { w.steerPivot.getWorldPosition(tmpW); spawnDustPuff(tmpW); }
+              if (w.row === 'R') { w.steerPivot.getWorldPosition(tmpW); tmpW.y=surfaceHeight(tmpW.x,tmpW.z);spawnDustPuff(tmpW); }
             }
           } else {
             spawnDustPuff(activeRig.root.position);
@@ -1315,22 +1447,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
         if (state.activeId === 'mer' && state.specialOn) state.roverYaw += dt * 0.45;
       }
 
-      // Terrain pitch & roll sampling
-      const cx = activeRig.root.position.x, cz = activeRig.root.position.z;
-      const sy = Math.sin(state.roverYaw), cy = Math.cos(state.roverYaw);
-      const hF = marsHeight(cx + sy * 1.0, cz + cy * 1.0);
-      const hB = marsHeight(cx - sy * 1.0, cz - cy * 1.0);
-      const hL = marsHeight(cx + cy * 0.9, cz - sy * 0.9);
-      const hR = marsHeight(cx - cy * 0.9, cz + sy * 0.9);
-      activeRig.root.position.y = (hF + hB + hL + hR) * 0.25;
-      activeRig.root.rotation.order = 'YXZ';
-      activeRig.root.rotation.y = state.roverYaw;
-      activeRig.root.rotation.x = THREE.MathUtils.lerp(activeRig.root.rotation.x, Math.atan2(hB - hF, 2.0) * (1 - state.explodeVal), 1 - Math.exp(-8 * dt));
-      activeRig.root.rotation.z = THREE.MathUtils.lerp(activeRig.root.rotation.z, Math.atan2(hL - hR, 1.8) * (1 - state.explodeVal), 1 - Math.exp(-8 * dt));
+      settleRig(activeRig,dt,t);
       pitchDeg = activeRig.root.rotation.x * 180 / Math.PI;
       rollDeg = activeRig.root.rotation.z * 180 / Math.PI;
 
-      activeRig.updateSpecial(dt, t, state.specialOn);
     } else if (state.activeId === 'fleet') {
       Object.values(loadedRovers).forEach(r => r.updateSpecial(dt, t, false));
     }
@@ -1414,7 +1534,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     telAccum += dt;
     if (telAccum > 0.2) {
       telAccum = 0;
-      $('telSpeed').textContent = (state.driving && state.explodeVal < 0.02 && state.activeId !== 'fleet') ? '4.2 cm/s' : '0.0 cm/s';
+      $('telSpeed').textContent = (state.driving && state.explodeVal < 0.02 && activeRig) ? `${((state.cruiseSpeed??0)*100).toFixed(1)} cm/s` : '0.0 cm/s';
       $('telTilt').textContent = `${pitchDeg.toFixed(1)}° / ${rollDeg.toFixed(1)}°`;
       $('telExtra').textContent = state.activeId === 'perseverance' ? (state.heliFlying ? '2537 RPM' : '0 RPM')
         : state.activeId === 'zhurong' ? (state.specialOn ? '蟹行+升降' : '常规巡航')
