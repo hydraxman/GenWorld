@@ -24,7 +24,7 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
 <body>
 <header><a href="../" id="back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车展区</a><nav aria-label="轨道展区" style="display:flex;gap:14px;align-items:center"><small aria-current="page">二维原理图</small><a href="./space/" id="space">三维轨道馆</a></nav></header>
 <main>
-  <div class="intro"><h1>地球到火星：近霍曼转移</h1><p>飞船该瞄准现在的火星，还是抵达时的火星？</p></div>
+  <div class="intro"><h1>地球到火星：霍曼转移</h1><p>太空里燃料最贵——不直奔火星，反而先绕半个椭圆，为什么最省力？</p></div>
   <div class="work">
     <section class="chart" aria-label="交互轨道图">
       <div class="chart-head"><strong>行星椭圆 · 黄道面俯视</strong><output id="clock" aria-live="off">—</output></div>
@@ -51,7 +51,7 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
         <path id="miss" stroke="#ed986f" stroke-width="1.8" fill="none" stroke-dasharray="4 5"/>
         <g id="earth"><circle r="8" fill="#85d7d5" stroke="#122d30" stroke-width="2"/><text x="-14" y="16" text-anchor="end">地球</text></g>
         <g id="mars"><circle r="8" fill="#f39469" stroke="#3f241d" stroke-width="2"/><text x="12" y="-11">火星</text></g>
-        <g id="ship"><circle r="11" fill="none" stroke="#ffe9ae" opacity=".9"/><text x="-13" y="-14" text-anchor="end" style="fill:#ffe6a5">飞船</text><path d="m0-6 5 9-5-2-5 2z" fill="#fff0bc" stroke="#4c4027"/></g>
+        <g id="ship"><circle r="13" fill="none" stroke="#ffe9ae" stroke-dasharray="3 3" opacity=".65"/><text x="16" y="-12" text-anchor="start" style="fill:#ffe6a5">飞船</text><g id="shipGlyph"><path id="shipPlume" d="M-2.2 8 L0 17 L2.2 8 Z" fill="#7ee3ff" opacity=".88"/><rect x="-13" y="-1.5" width="9" height="4.2" rx=".8" fill="#3a7cc4" stroke="#9fd0ff" stroke-width=".7"/><rect x="4" y="-1.5" width="9" height="4.2" rx=".8" fill="#3a7cc4" stroke="#9fd0ff" stroke-width=".7"/><line x1="-13" y1=".6" x2="13" y2=".6" stroke="#f0c36d" stroke-width="1"/><ellipse cx="0" cy="-1.5" rx="4.6" ry="2.1" fill="none" stroke="#f6d480" stroke-width="1.1"/><path d="M0-10 C2.6-6.5 3.2-2.5 2.8 4.5 L3.6 8 L-3.6 8 L-2.8 4.5 C-3.2-2.5 -2.6-6.5 0-10 Z" fill="#f5f7fa" stroke="#3c4959" stroke-width=".9"/><rect x="-1.6" y="-6.2" width="3.2" height="1.5" rx=".5" fill="#7ee3ff"/></g></g>
         <path id="burn" fill="none" stroke="#f6d480" stroke-width="2.8" marker-end="url(#arrow)"/>
         <g transform="translate(22 485)"><path d="M0-3V3M0 0H70M70-3V3" fill="none" stroke="#82928a"/><text x="0" y="-9" class="dim">0.5 AU</text></g>
       </svg>
@@ -67,15 +67,15 @@ main{width:min(1420px,100%);margin:auto;padding:clamp(20px,3.5vw,54px) max(3.4vw
       </nav>
       <h2 id="heading">让火星先走一段</h2><p id="explain"></p>
       <dl class="numbers"><div><dt>飞船日心速度</dt><dd id="speed">—</dd></div><div><dt>飞船与火星相距</dt><dd class="gap" id="gap">—</dd></div></dl>
-      <fieldset><legend>只改变火星的出发相位</legend>
+      <fieldset><legend>试试换个出发时机</legend>
         <div class="mode"><button type="button" id="window" aria-pressed="true">会合相位</button><button type="button" id="aligned" aria-pressed="false">两星同向 0°</button></div>
         <p id="result"></p>
       </fieldset>
     </section>
   </div>
-  <details class="context"><summary>为什么这样转移？模型省略了什么？</summary>
-    <p>飞船出发时已经随地球绕太阳运动，只需改变速度，把转移弧的远端抬到火星轨道；中途靠太阳引力滑行，不需要持续推力。严格的霍曼转移假设两颗行星沿共面圆轨道运行，飞船在两端切向变速以节省速度增量，并非求最快。本例中行星轨道偏心、火星轨道还有倾角，因此是近霍曼示例，不保证两端相切或最优。参考：<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础</a>。</p>
-    <p>本图与三维馆共用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，以地月质心近似地球。图形是黄道面正投影，未夸大偏心率；AU 读数为空间距离，天体符号已放大。只为演示设定出发相位，使飞船可在火星升交点会合，不是某天的星历或真实任务航迹。抵达变速指匹配日心速度，不是绕火捕获。</p>
+  <details class="context"><summary>霍曼为什么这样算？数据与简化说明</summary>
+    <p>1925 年，德国工程师瓦尔特·霍曼提出：在两条绕日轨道间切换时，只在出发和抵达时各顺着公转方向点火一次，中间靠太阳引力走完半个椭圆，总速度增量最小。因为火箭燃料随速度需求呈指数增长，这条“省油路线”成了火星探测的基础方案，代价是单程需要八九个月。参考：<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/" target="_blank" rel="noopener">NASA 航天基础</a>。</p>
+    <p>本图与三维馆共用 <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noopener">JPL J2000 平均轨道根数（表 1）</a>，为黄道面正投影，保留行星真实偏心率（未夸大），读数为空间 AU 距离。示例相位按火星升交点会合设定，不模拟地球逃逸与绕火捕获。</p>
   </details>
 </main>
 <script type="module">
@@ -93,7 +93,7 @@ for(const id of ['earth','mars']){
   $(id+'Orbit').setAttribute('d',trace(orbit)+'Z');
 }
 $('course').setAttribute('d',trace(points));place($('target'),points.at(-1));
-$('window').textContent=`本例领先 ${leadDeg}°`;
+$('window').textContent=`火星领先 ${leadDeg}°`;
 function markApsides(id){
   const o=system[id],q=sample(o,0),Q=sample(o,Math.PI);
   for(const [el,p] of [[$('peri'),q],[$('aphelion'),Q]]){
@@ -114,9 +114,12 @@ let frac=0,stage=0,aligned=false,playing=false,frame=0,last=0;
 function render(){
  const s=flight(system,frac,aligned), launch=aligned?alignedStart:start;
  place($('ship'),s.ship.p);place($('earth'),s.earth.p);place($('mars'),s.mars.p);
- $('ship').lastElementChild.setAttribute('transform',`rotate(${Math.atan2(s.ship.v[0],s.ship.v[1])*180/Math.PI})`);
+ $('shipGlyph').setAttribute('transform',`rotate(${Math.atan2(s.ship.v[0],s.ship.v[1])*180/Math.PI})`);
+ const burning=stage===1||(stage===3&&!aligned);
+ $('shipPlume').setAttribute('opacity',burning?'0.95':'0.38');
+ $('shipPlume').setAttribute('transform',burning?'scale(1.25 1.35)':'scale(0.85 0.65)');
  $('flown').setAttribute('d',trace([...points.slice(0,Math.floor(frac*180)+1),s.ship.p]));
- const showPhase=stage===0, showBurn=stage===1||(stage===3&&!aligned);
+ const showPhase=stage===0, showBurn=burning;
  $('phase').style.display=$('angle').style.display=showPhase?'':'none';
  if(showPhase){
    const theta=lon(launch.earth.p), phi=aligned?0:lead;
@@ -133,10 +136,10 @@ function render(){
  }
  $('miss').setAttribute('d',stage===3&&aligned?trace([s.ship.p,s.mars.p]):'');
  const texts=[
-  [aligned?'让两颗行星同向出发':`本例的会合相位：火星领先 ${leadDeg}°`,aligned?'从太阳看，两颗行星在同一方向。飞船仍从同一点出发、走同一条弧线。点「抵达」，看火星会不会在那里。':`金色弧线的终点在火星轨道穿过黄道的位置。按两颗行星各自的速度倒推，火星出发时要领先 ${leadDeg}°（黄经差）。这不是每次地火发射都适用的角度。`],
-  ['把转移弧的远端抬到火星轨道',`飞船已随地球公转。本例在出发点改变日心速度，速度矢量改变量约 ${system.dv1.toFixed(2)} km/s；箭头是这个改变量在黄道面上的投影。`],
-  ['靠太阳引力滑行',`拖动时间轴：飞船越远离太阳，日心速度越低，两颗行星也沿各自的椭圆快慢不均地前进。本例走完转移弧约需 ${total} 天。`],
-  aligned?['到了会合点，却没遇见火星','虚线连起飞船和此时的火星。只换出发相位，飞船到达同一位置时，火星还在轨道的另一处。']:['位置重合，速度还要匹配',`此处是火星的升交点，不是火星的远日点。火星还有垂直于黄道的速度分量；两者日心速度矢量相差约 ${system.dv2.toFixed(2)} km/s。`]
+  [aligned?'如果等两星排成直线再出发':`先算提前量：火星领先 ${leadDeg}°`,aligned?'直觉上“火星离地球最近时出发”似乎最划算，但飞船飞到外圈需要八个多月，火星早就跑远了。点「抵达」看看结果。':`飞船和火星都在绕太阳奔跑，就像打移动靶，必须瞄准火星 ${total} 天后的位置。按轨道速度倒推，出发时火星要提前 ${leadDeg}°。`],
+  ['顺势推一把，把轨道“甩”向火星',`飞船还没点火，就已经跟着地球以约 30 km/s 绕太阳公转。霍曼路线不硬扛太阳引力直飞，而是顺着公转方向加速约 ${system.dv1.toFixed(2)} km/s，刚好把椭圆远端抬到火星轨道。`],
+  ['熄火滑行，让太阳引力接手',`省油的秘密就在这里：除了头尾两次点火，中途约 ${total} 天完全靠惯性与太阳引力滑行。越往外飞，速度越慢，用时间换回宝贵的推进剂。`],
+  aligned?['飞到了轨道，却扑了个空','飞船准时到达火星轨道，火星却还在另一头。这就是为什么每次去火星都要苦等约 26 个月一次的发射窗口。']:['追上火星，再补一脚匹配速度',`飞船与火星在轨道交点准时相遇，但此时飞船比火星慢且倾角不同，再点火改变约 ${system.dv2.toFixed(2)} km/s 速度，才能稳稳跟上火星。`]
  ];
  $('heading').textContent=texts[stage][0];$('explain').textContent=texts[stage][1];
  const gap=distance(s.ship.p,s.mars.p);
@@ -146,7 +149,7 @@ function render(){
  $('play').textContent=playing?'暂停':frac>=1?'重播':'播放';$('play').setAttribute('aria-pressed',String(playing));
  $('window').setAttribute('aria-pressed',String(!aligned));$('aligned').setAttribute('aria-pressed',String(aligned));
  stages.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===stage)));
- $('result').textContent=stage===3?(aligned?`错过：两者仍相距 ${gap.toFixed(2)} AU。`:'会合：位置差为零。切换到 0° 比较同一时刻。'):'保留同一条转移弧，切换相位，再点「抵达」比较两次实验。';
+ $('result').textContent=stage===3?(aligned?`错过目标：两者仍相距 ${gap.toFixed(2)} AU。`:'准时相遇：位置差归零。点「两星同向 0°」对比直飞的后果。'):'切换出发相位后点「抵达」，对比能否追上火星。';
  $('mapDesc').textContent=`黄道面投影，第 ${Math.round(s.day)} 天，${texts[stage][0]}。飞船距火星 ${gap.toFixed(2)} AU。`;
 }
 const stageFor=f=>f===0?0:f>=1?3:f<.045?1:2;

@@ -33,7 +33,7 @@ async function boot(){
   const camera=new T.OrthographicCamera(-2,2,1.3,-1.3,.02,100);
   const controls=new window.OrbitControls(camera,canvas);
   controls.enablePan=false;controls.minZoom=.5;controls.maxZoom=20;controls.rotateSpeed=.65;controls.zoomSpeed=.9;
-  const radius={sun:.165,earth:.108,mars:.079}, sphere=new T.SphereGeometry(1,72,48);
+  const radius={sun:.165,earth:.108,mars:.079,ship:.082}, sphere=new T.SphereGeometry(1,72,48);
   function globe(name,material){
     const mesh=new T.Mesh(sphere,material);mesh.name=name;mesh.scale.setScalar(radius[name]);scene.add(mesh);return mesh;
   }
@@ -75,12 +75,62 @@ async function boot(){
     shell.scale.setScalar(size);body.add(shell);
   }
   atmosphere(earth,0x81c9ff,1.04);atmosphere(mars,0xf7aa79,1.023);
-  const ship=new T.Group();scene.add(ship);
-  const fuselage=new T.Mesh(new T.OctahedronGeometry(.023),new T.MeshBasicMaterial({color:0xffdf98,toneMapped:false}));
-  fuselage.scale.set(1,1,1.65);ship.add(fuselage);
-  for(const s of [-1,1]){
-    const panel=new T.Mesh(new T.BoxGeometry(.031,.0038,.016),new T.MeshBasicMaterial({color:0xacc1d8}));panel.position.x=s*.029;ship.add(panel);
+  // Futuristic Earth–Mars transfer spacecraft (nose along +Z to match lookAt velocity).
+  const ship=new T.Group();ship.name='ship';scene.add(ship);
+  const shipBody=new T.Group();ship.add(shipBody);
+  const hullWhite=new T.MeshStandardMaterial({color:0xf0f3f7,metalness:.28,roughness:.32,emissive:0x1b2430,emissiveIntensity:.45});
+  const hullDark=new T.MeshStandardMaterial({color:0x232a35,metalness:.62,roughness:.4,emissive:0x0c1018,emissiveIntensity:.35});
+  const goldFoil=new T.MeshStandardMaterial({color:0xe5b24c,metalness:.82,roughness:.28,emissive:0x4a310a,emissiveIntensity:.4});
+  const titanium=new T.MeshStandardMaterial({color:0x9aa8b8,metalness:.78,roughness:.3,emissive:0x161d26,emissiveIntensity:.35});
+  const wingBlue=new T.MeshStandardMaterial({color:0x1f4f8a,metalness:.42,roughness:.24,emissive:0x0d284d,emissiveIntensity:.55});
+  const glowCyan=new T.MeshBasicMaterial({color:0x8be9ff,toneMapped:false});
+  const plumeMat=new T.MeshBasicMaterial({color:0x7ee3ff,transparent:true,opacity:.72,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const plumeCoreMat=new T.MeshBasicMaterial({color:0xfff0b8,transparent:true,opacity:.88,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const addPart=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,parent=shipBody)=>{
+    const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);parent.add(m);return m;
+  };
+  // Forward crew capsule & heat-shield collar (+Z nose)
+  addPart(new T.CylinderGeometry(.0038,.0105,.018,20),hullWhite,0,0,.040,Math.PI/2);
+  addPart(new T.CylinderGeometry(.0105,.0115,.006,20),hullDark,0,0,.028,Math.PI/2);
+  addPart(new T.TorusGeometry(.0052,.001,8,20),goldFoil,0,0,.049);
+  addPart(new T.BoxGeometry(.009,.0022,.004),glowCyan,0,.0052,.038);
+  // Central truss spine & pressurized core
+  addPart(new T.CylinderGeometry(.0055,.0055,.068,14),titanium,0,0,-.006,Math.PI/2);
+  // Futuristic artificial-gravity habitation ring around mid-body
+  const habRing=new T.Group();habRing.position.z=.012;shipBody.add(habRing);
+  addPart(new T.TorusGeometry(.022,.0034,12,36),hullWhite,0,0,0,0,0,0,habRing);
+  addPart(new T.TorusGeometry(.022,.0037,8,36),goldFoil,0,0,0,0,0,0,habRing).scale.set(1,1,.32);
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    addPart(new T.CylinderGeometry(.0016,.0016,.042,8),titanium,0,0,0,0,0,a,habRing);
   }
+  // Twin gold cryo propellant tanks
+  for(const s of [-1,1]){
+    addPart(new T.CylinderGeometry(.0062,.0062,.024,16),goldFoil,s*.0092,-.002,-.018,Math.PI/2);
+    addPart(new T.SphereGeometry(.0062,14,10),goldFoil,s*.0092,-.002,-.006);
+    addPart(new T.SphereGeometry(.0062,14,10),goldFoil,s*.0092,-.002,-.030);
+  }
+  // High-gain deep-space dish antenna
+  addPart(new T.CylinderGeometry(.001,.001,.013,8),titanium,0,.011,-.015);
+  addPart(new T.CylinderGeometry(.009,.002,.0032,18),hullWhite,0,.018,-.015,-.35);
+  addPart(new T.SphereGeometry(.0016,10,8),goldFoil,0,.020,-.016);
+  // Twin sleek solar / thermal radiator wings with gold spars
+  for(const s of [-1,1]){
+    addPart(new T.BoxGeometry(.056,.0018,.0024),goldFoil,s*.036,0,-.016);
+    addPart(new T.BoxGeometry(.048,.0012,.015),wingBlue,s*.037,0,-.016);
+    addPart(new T.BoxGeometry(.012,.0012,.010),wingBlue,s*.064,0,-.016,0,s*.22,0);
+    for(const dx of [.022,.037,.052])addPart(new T.BoxGeometry(.0012,.0018,.0155),titanium,s*dx,0,-.016);
+  }
+  // Aft engine cluster & glowing plasma plume (-Z tail)
+  addPart(new T.CylinderGeometry(.008,.010,.010,16),hullDark,0,0,-.040,Math.PI/2);
+  for(const [ex,ey] of [[0,.0042],[-.004,-.0028],[.004,-.0028]]){
+    addPart(new T.CylinderGeometry(.0022,.0038,.0065,12),titanium,ex,ey,-.048,Math.PI/2);
+  }
+  const plume=new T.Group();plume.position.z=-.052;shipBody.add(plume);
+  addPart(new T.ConeGeometry(.0085,.036,16,1,true),plumeMat,0,0,-.018,-Math.PI/2,0,0,plume);
+  addPart(new T.ConeGeometry(.0042,.022,12,1,true),plumeCoreMat,0,0,-.011,-Math.PI/2,0,0,plume);
+  // Keep ship readable at orbital distance while crisp in close-up.
+  shipBody.scale.setScalar(1.35);
   const colors={earth:0x78bdd7,mars:0xd18c70,ship:0xffcd75};
   function line(points,color,dashed,opacity=1){
     const options={color,transparent:opacity<1,opacity,toneMapped:false,depthWrite:false};
@@ -102,7 +152,7 @@ async function boot(){
   let model='elliptic',measure='mars',showApsides=true,look='wide',frac=0,playing=false,move=null;
   let halfH=1.3,width=1,height=1,frame=0,previous=0,ready=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const current=()=>systems[model],world={sun,earth,mars};
+  const current=()=>systems[model],world={sun,earth,mars,ship};
   const apsisP=[V(),V()],endP=V(),direction=V(),focus=V(),wide=V(.43,.78,-1.03).normalize();
   function pathsForModel(){
     const s=current();empty(paths);
@@ -136,8 +186,8 @@ async function boot(){
     $('q').value=q.toFixed(3)+' AU';$('Q').value=Q.toFixed(3)+' AU';
     $('qBar').style.width=`${q/1.72*100}%`;$('QBar').style.width=`${Q/1.72*100}%`;
     document.querySelector('.distances').style.setProperty('--measure',`var(--${measure})`);
-    $('measureText').textContent=o.e===0?'理想圆的半径处处相等，没有唯一的近、远日点。切回“行星椭圆”看两者之差。':
-      `${name}轨道偏心率 ${o.e.toFixed(4)}，太阳在焦点而非中心。远、近日距离相差约 ${Math.round((Q-q)*14959.787).toLocaleString('zh-CN')} 万千米。${measure==='earth'?'地球的椭圆确实非常接近圆。':'俯视看轨道，斜视时的压扁不等于偏心。'}`;
+    $('measureText').textContent=o.e===0?'圆轨道上每一处到太阳的距离都一样，没有近日点与远日点之分。切回「行星椭圆」就能看出真实差距。':
+      `${name}轨道偏心率 ${o.e.toFixed(4)}，太阳偏在椭圆的一个焦点上，近、远日点相差约 ${Math.round((Q-q)*14959.787).toLocaleString('zh-CN')} 万公里。${measure==='earth'?'地球轨道偏心率很小，肉眼看几乎是个圆。':'点击「黄道俯视」能更清楚地看出太阳并不在正中心。'}`;
     for(const [id,title,value] of [['q','近日点',q],['Q','远日点',Q]]){
       const label=document.createElement('span');label.textContent=name+title;
       const range=document.createElement('small');range.textContent=`${value.toFixed(3)} AU`;
@@ -153,13 +203,13 @@ async function boot(){
     if(phaseKey!==model+phase){
       phaseKey=model+phase;
       const explanations=ideal?{
-      launch:`从地球圆轨道沿切线加速 ${s.dv1.toFixed(2)} km/s。两次变速都不浪费在转向上；在这个模型里，总速度增量最小。`,
-      coast:`只在两端变速。中间越远离太阳，飞船越慢；用约 ${Math.round(s.days)} 天滑行，换取较小的速度增量，并非最快。`,
-      arrival:`在同一地点，还要同速。飞船顺行加速 ${s.dv2.toFixed(2)} km/s，匹配火星的日心速度。此处不模拟绕火制动。`,
+      launch:`沿地球公转切线加速 ${s.dv1.toFixed(2)} km/s。方向不偏、能量全用来抬高远日点，在两条圆轨道间最省燃料。`,
+      coast:`发动机熄火，飞船像抛出的石子一样在太阳引力下自由滑行。越往外飞越慢，单程约 ${Math.round(s.days)} 天，是用时间换燃料。`,
+      arrival:`抵达外圈时飞船比火星慢，再顺着公转方向加速 ${s.dv2.toFixed(2)} km/s，才能稳稳并入火星的绕日速度。`,
     }:{
-      launch:`黄箭头是出发时相对地球公转速度的改变量，本例约 ${s.dv1.toFixed(2)} km/s。发射要瞄准未来的会合点。此例保留行星偏心率和倾角，不是实际任务航线。`,
-      coast:`约 ${Math.round(s.days)} 天的示例中，飞船和火星都在移动，且各自近太阳时快、远太阳时慢。金色虚线是还没飞过的路。`,
-      arrival:`飞船在火星穿过黄道处与它相遇。位置重合，速度方向却不同；本例日心速度矢量还差 ${s.dv2.toFixed(2)} km/s。不是两次严格相切。`,
+      launch:`顺着地球公转方向加速约 ${s.dv1.toFixed(2)} km/s（黄箭头方向），把转移椭圆的远端抬到火星轨道，同时提前瞄准火星几个月后的位置。`,
+      coast:`关掉主发动机，靠太阳引力滑行约 ${Math.round(s.days)} 天。离太阳越远速度越慢，两颗行星也在各自的椭圆轨道上快慢不均地前进。`,
+      arrival:`飞船在火星穿过黄道面的交点与它相遇。因为火星轨道有倾角且速度更快，需要再变速约 ${s.dv2.toFixed(2)} km/s 才能匹配它的绕日速度。`,
       };
       $('stageText').textContent=explanations[phase];pressed('[data-step]','step',phase);
       $('vLabel').textContent=phase==='arrival'?'匹配前日心速度':'转移弧日心速度';
@@ -178,7 +228,13 @@ async function boot(){
     for(const [id,o] of Object.entries(world))o.visible=!close||look===id;
     halo.visible=corona.visible=sun.visible;paths.visible=!close;
     apsis.visible=!close&&showApsides&&model==='elliptic';
-    ship.visible=!close&&ship.position.distanceTo(earth.position)>radius.earth*.95 && ship.position.distanceTo(mars.position)>radius.mars*.95;
+    const burning=frac<.04||frac>.96;
+    plume.scale.setScalar(burning?1.45:.55);
+    plumeMat.opacity=burning?.88:.42;
+    plumeCoreMat.opacity=burning?.95:.55;
+    if(look!=='ship'){
+      ship.visible=!close&&ship.position.distanceTo(earth.position)>radius.earth*.95 && ship.position.distanceTo(mars.position)>radius.mars*.95;
+    }
     burn.visible=!world[look]&&(frac===0||frac===1);
     if(burn.visible){
       const depart=frac===0,a=depart?k.ship.v:k.mars.v,b=depart?k.earth.v:k.ship.v;
@@ -203,7 +259,7 @@ async function boot(){
     pressed('[data-look]','look',look);
     $('lensHelp').textContent=body?'点“立体全景”返回':id==='top'?'垂直黄道 · 正交投影':'拖动旋转 · 滚轮缩放';
     $('legend').hidden=!!body;$('objectSource').hidden=!body;$('apsides').hidden=!!body;
-    $('objectSource').textContent=({sun:'SDO/AIA · 极紫外日面，30.4 nm',earth:'Blue Marble · 陆地、海洋、冰与云',mars:'Viking · USGS 全球彩色拼图'})[id]||'';
+    $('objectSource').textContent=({sun:'SDO/AIA · 极紫外日面，30.4 nm',earth:'Blue Marble · 陆地、海洋、冰与云',mars:'Viking · USGS 全球彩色拼图',ship:'概念深空飞船 · 环形居住舱 + 太阳翼 + 电推尾焰'})[id]||'';
     $('scale').textContent=body?'背景：WISE 红外全天图':'轨道距离同比例 · 天体已放大';
     invalidate();
   }
@@ -225,9 +281,8 @@ async function boot(){
       el.hidden=!found;
     }
     const scale=height*camera.zoom/(2*halfH);
-    for(const [id,o] of Object.entries(world))place(id,o.position,scale*radius[id],false,!close||look===id);
+    for(const [id,o] of Object.entries(world))place(id,o.position,id==='ship'&&!close?10:scale*radius[id],false,o.visible&&(!close||look===id));
     place('burn',burnTip,5,false,burn.visible);
-    place('ship',ship.position,7,false,ship.visible&&!close);
     place('q',apsisP[0],6,true,apsis.visible&&!close);place('Q',apsisP[1],6,true,apsis.visible&&!close);
     place('meet',endP,6,true,!close&&frac<.88);
   }
@@ -269,6 +324,7 @@ async function boot(){
   });
   all('[data-look]').forEach(b=>b.onclick=()=>{
     playing=false;if(['earth','mars'].includes(b.dataset.look))selectMeasure(b.dataset.look);
+    if(b.dataset.look==='ship')position();
     chooseLook(b.dataset.look);
   });
   all('[data-measure]').forEach(b=>b.onclick=()=>selectMeasure(b.dataset.measure));
@@ -289,8 +345,12 @@ async function boot(){
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
     const box=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2((e.clientX-box.left)/width*2-1,1-(e.clientY-box.top)/height*2),camera);
-    const hit=ray.intersectObjects(Object.values(world).filter(o=>o.visible),false)[0];
-    if(hit){const id=hit.object.name;playing=false;if(id!=='sun')selectMeasure(id);chooseLook(id)}
+    const hit=ray.intersectObjects(Object.values(world).filter(o=>o.visible),true)[0];
+    if(hit){
+      let obj=hit.object;while(obj.parent&&!world[obj.name])obj=obj.parent;
+      const id=obj.name;if(!world[id])return;
+      playing=false;if(id==='earth'||id==='mars')selectMeasure(id);chooseLook(id);
+    }
   });
   canvas.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','Home'].includes(e.key))return;
