@@ -65,7 +65,8 @@ export async function buildSite() {
     ['projects/mars-rover/vendor/draco/draco_decoder.wasm', 'scenes/mars-rover/vendor/draco/draco_decoder.wasm'],
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
-  for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'knowledge/index.html',
+  for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
+    'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',
     'transfer/space/index.html', 'transfer/space/space.css', 'transfer/space/exhibit.js', 'transfer/space/orbits.js',
     ...['earth','mars','sun','galaxy'].map(name=>`transfer/space/maps/${name}.webp`),
     'materials/mer-cells.png', 'materials/mer-cells-normal.png', 'materials/blanket-normal.jpg']) {
