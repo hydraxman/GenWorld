@@ -31,7 +31,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'knowledge-prototype/app.js', 'knowledge-prototype/data.js', 'knowledge-prototype/style.css',
       'knowledge-prototype/fish.svg', 'knowledge-prototype/snake.svg',
       'knowledge-prototype/framework.svg'].map(file => `scenes/knowledge-atlas/${file}`),
-    ...['index.html', 'transfer/index.html', 'transfer-math.js', 'zhurong.js',
+    ...['index.html', 'transfer/index.html', 'transfer-math.js', 'zhurong.js', 'knowledge/index.html',
       'transfer/space/index.html', 'transfer/space/space.css', 'transfer/space/exhibit.js', 'transfer/space/orbits.js',
       ...['earth','mars','sun','galaxy'].map(name=>`transfer/space/maps/${name}.webp`),
       'materials/mer-cells.png', 'materials/mer-cells-normal.png', 'materials/blanket-normal.jpg',
@@ -68,7 +68,7 @@ test('all local links and scripts in published HTML resolve', async () => {
     'scenes/campus/index.html', 'scenes/courtyard/index.html', 'scenes/wind-print/index.html',
     'scenes/knowledge-atlas/index.html', 'scenes/knowledge-atlas/knowledge-prototype.html',
     'scenes/knowledge-atlas/sources.html', 'scenes/mars-rover/index.html', 'scenes/mars-rover/transfer/index.html',
-    'scenes/mars-rover/transfer/space/index.html']) {
+    'scenes/mars-rover/transfer/space/index.html', 'scenes/mars-rover/knowledge/index.html']) {
     const base = new URL(file, 'https://example.test/GenWorld/');
     for (const [, link] of (await read(file)).matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(link, base);

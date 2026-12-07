@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#110d0b">
+<link rel="icon" href="data:,">
+<title>火星车技术展示与知识体系 · 清华 iCenter 案例全景 | GenWorld</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #110d0b;
+  --panel: #191411;
+  --panel-2: #221b17;
+  --line: #3b2f28;
+  --line-strong: #5c493d;
+  --ink: #f4ece5;
+  --mid: #c9b9ad;
+  --mute: #9c8a7e;
+  --accent: #ef8a4c;
+  --accent-soft: #3a2315;
+  --cyan: #72dbd5;
+  --cyan-soft: #152b2a;
+  --gold: #f5cd79;
+  --rose: #e67e73;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 15px; font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent); color: #19100a; }
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:hover { color: #a8f0ec; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 11px clamp(14px, 3vw, 40px);
+  background: #16110ef2; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; font-weight: 650; font-size: 14px;
+}
+.back-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.topbar-nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.topbar-nav a { color: var(--mid); text-decoration: none; }
+.topbar-nav a:hover { color: var(--ink); text-decoration: underline; }
+.topbar-nav [aria-current="page"] { color: var(--accent); font-weight: 650; }
+
+main { max-width: 1240px; margin: 0 auto; padding: clamp(24px, 4vw, 52px) clamp(14px, 3vw, 36px) 64px; }
+
+.hero { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 34px; }
+.hero h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.16; letter-spacing: -.03em; }
+.hero p { margin: 12px 0 0; max-width: 72ch; color: var(--mid); font-size: 16px; }
+.jump-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.jump-pills a {
+  padding: 6px 13px; border-radius: 7px; border: 1px solid var(--line-strong);
+  background: var(--panel); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 550;
+}
+.jump-pills a:hover { border-color: var(--accent); color: var(--accent); }
+.jump-pills a.primary { background: var(--accent); color: #1b0f08; border-color: var(--accent); font-weight: 700; }
+.jump-pills a.primary:hover { background: #f7a26a; color: #1b0f08; }
+
+section { margin-top: 44px; }
+section h2 { margin: 0 0 8px; font-size: clamp(21px, 2.5vw, 29px); letter-spacing: -.02em; }
+.lead { margin: 0 0 20px; color: var(--mid); max-width: 74ch; }
+
+.arch-layers { display: grid; gap: 14px; }
+.layer-card {
+  min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px;
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start;
+}
+.layer-head strong { display: block; font-size: 17px; color: var(--ink); }
+.layer-head small { display: block; margin-top: 4px; font-size: 12px; color: var(--accent); font-family: var(--mono); }
+.layer-head p { margin: 8px 0 0; font-size: 13px; color: var(--mute); }
+.node-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.node {
+  background: #14100d; border: 1px solid #30251f; border-radius: 9px; padding: 11px 13px;
+}
+.node h3 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.node p { margin: 0; font-size: 12.5px; color: var(--mid); line-height: 1.55; }
+.node .meta { display: inline-block; margin-top: 6px; font-size: 11px; font-family: var(--mono); color: var(--cyan); }
+
+.case-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.case-tab {
+  padding: 8px 15px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel);
+  font-size: 13.5px; font-weight: 600; color: var(--mid);
+}
+.case-tab[aria-pressed="true"] { background: var(--accent); color: #1a0f08; border-color: var(--accent); }
+.case-panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px;
+}
+.case-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+.case-panel h3 { margin: 0 0 8px; font-size: 19px; }
+.case-panel p { margin: 0 0 12px; color: var(--mid); font-size: 14px; }
+.kv-list { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.kv-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; font-size: 13px; }
+.kv-row span { color: var(--mute); }
+.kv-row b { color: var(--ink); font-weight: 550; }
+.lessons-box { background: #14100d; border: 1px solid #352922; border-radius: 10px; padding: 14px 16px; }
+.lessons-box h4 { margin: 0 0 10px; font-size: 14px; color: var(--gold); }
+.lessons-box ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; color: var(--mid); }
+.lessons-box li strong { color: var(--ink); }
+
+.compare-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13.5px; }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #2b221d; vertical-align: top; }
+th { background: #1f1814; color: var(--ink); font-weight: 650; }
+td { color: var(--mid); }
+td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.lab-card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.lab-card h3 { margin: 0 0 6px; font-size: 17px; }
+.lab-card .sub { margin: 0 0 14px; font-size: 13px; color: var(--mute); }
+.n2-wrap { overflow-x: auto; }
+.n2 { display: grid; grid-template-columns: repeat(6, minmax(76px, 1fr)); gap: 5px; }
+.n2-cell {
+  min-height: 54px; padding: 6px; border-radius: 6px; border: 1px solid #2e241e; background: #14100d;
+  font-size: 11.5px; line-height: 1.35; text-align: center; display: grid; place-items: center; color: var(--mid);
+}
+.n2-cell.diag { background: var(--accent-soft); border-color: #824b29; color: #ffcca7; font-weight: 700; }
+.n2-cell.link { cursor: pointer; background: #182324; border-color: #2f5452; color: #b7efea; }
+.n2-cell.link:hover, .n2-cell.link[aria-pressed="true"] { background: var(--cyan); color: #0e1c1c; border-color: #b4f5f0; font-weight: 650; }
+.n2-readout { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #14100d; border: 1px solid #352922; font-size: 13px; color: var(--mid); min-height: 58px; }
+.n2-readout strong { color: var(--cyan); }
+
+.bus-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.bus-presets button {
+  padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line-strong); background: #14100d;
+  font-family: var(--mono); font-size: 12px; color: var(--gold);
+}
+.bus-presets button[aria-pressed="true"] { background: var(--accent); color: #1a0f08; border-color: var(--accent); font-weight: 700; }
+.bus-box { background: #14100d; border: 1px solid #352922; border-radius: 9px; padding: 14px; }
+.bus-frame { font-family: var(--mono); font-size: 20px; letter-spacing: .04em; color: var(--ink); margin-bottom: 10px; word-break: break-all; }
+.bus-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.bus-part { background: #1c1613; border: 1px solid #382c25; border-radius: 7px; padding: 8px 10px; }
+.bus-part small { display: block; font-size: 11px; color: var(--mute); }
+.bus-part b { display: block; font-family: var(--mono); font-size: 14px; color: var(--cyan); margin-top: 2px; }
+.bus-meaning { margin: 0; font-size: 13px; color: var(--mid); }
+
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+.step-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 17px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.step-num { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; }
+.step-card h3 { margin: 0; font-size: 16px; }
+.step-card p { margin: 0; font-size: 13px; color: var(--mid); }
+.step-card .link-out { margin-top: auto; padding-top: 8px; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.step-card .link-out:hover { text-decoration: underline; }
+
+.portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.portal-card {
+  display: block; text-decoration: none; background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: 12px; padding: 16px 18px; transition: border-color .16s, background .16s;
+}
+.portal-card:hover { border-color: var(--accent); background: var(--panel-2); }
+.portal-card strong { display: block; font-size: 16px; color: var(--ink); }
+.portal-card span { display: block; margin-top: 6px; font-size: 13px; color: var(--mid); }
+.portal-card small { display: block; margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
+
+footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--mute); }
+
+@media (max-width: 920px) {
+  .layer-card, .case-grid, .lab-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .bus-parts { grid-template-columns: 1fr; }
+  .kv-row { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-link" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>火星车 3D 解剖台</a>
+  </div>
+  <nav class="topbar-nav" aria-label="展区导航">
+    <a href="../">车队解剖</a>
+    <a href="../transfer/">霍曼原理图</a>
+    <a href="../transfer/space/">三维轨道馆</a>
+    <span aria-current="page">技术展示与知识体系</span>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>火星车技术展示与知识体系</h1>
+    <p>基于清华 iCenter《设计与制造工程训练》课程讲义、系统工程 MBSE 案例（第 37 组）与笃实 42「旺仔号」（第 9 组）一线实践资料，把真实深空火星车与教学造车项目打通为一套可讲、可拆、可验证的知识结构。</p>
+    <div class="jump-pills">
+      <a class="primary" href="#architecture">三层知识体系</a>
+      <a href="#cases">三份课程资料解剖</a>
+      <a href="#interactive-lab">N² 接口与总线实验</a>
+      <a href="#exhibit-method">五层技术展示法</a>
+      <a href="#live-portals">进入 3D 实景展区</a>
+    </div>
+  </div>
+
+  <section id="architecture">
+    <h2>一、三层贯通的火星车知识体系</h2>
+    <p class="lead">单独讲“航天科普”容易浮在表面，单独讲“拧螺丝调代码”又缺少顶层视野。把知识按任务与深空物理、系统工程 MBSE、教学平台动手实现三层打通，才能看懂每一颗舵机、每一行代码背后的工程因果。</p>
+    <div class="arch-layers">
+      <article class="layer-card">
+        <div class="layer-head">
+          <strong>L1 · 深空任务与真实火星车</strong>
+          <small>WHY &amp; CONSTRAINTS</small>
+          <p>用极端环境约束引出所有工程取舍：为什么必须省燃料、为什么不用弹簧、怎么扛过 -100°C 寒夜。</p>
+        </div>
+        <div class="node-grid">
+          <div class="node">
+            <h3>地火转移轨道</h3>
+            <p>1925 年霍曼转移：借地球 30 km/s 公转速度，头尾两次切向点火、中间滑行约 8–9 个月，用时间换取最小燃料。</p>
+            <span class="meta">1.000 AU → 1.524 AU · 椭圆偏心率</span>
+          </div>
+          <div class="node">
+            <h3>能源与热控路线</h3>
+            <p>核动力 MMRTG（毅力/好奇，发电+余热保温）vs 太阳能+相变储能（祝融四翼+正十一烷集热窗+气凝胶）。</p>
+            <span class="meta">无核热源如何过夜？</span>
+          </div>
+          <div class="node">
+            <h3>全地形移动机构</h3>
+            <p>被动摇臂-转向架（差速杆联动、机身倾角减半）vs 祝融主动悬架（升降底盘、蟹行横移、尺蠖蠕动脱困）。</p>
+            <span class="meta">6 轮贴地 · 越障稳定性</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="layer-card">
+        <div class="layer-head">
+          <strong>L2 · 系统工程与 MBSE 方法</strong>
+          <small>HOW TO ARCHITECT</small>
+          <p>来自课程 9.20 案例与第 37 组 SysML 建模实践：把模糊任务拆成可追溯、可权衡的系统架构。</p>
+        </div>
+        <div class="node-grid">
+          <div class="node">
+            <h3>需求与质量屋 (QFD)</h3>
+            <p>先问利益攸关者（操控手、样品交付方），派生功能/非功能系统需求，用质量屋对齐“效率/易用/安全/防沙”。</p>
+            <span class="meta">Stakeholder → System Req</span>
+          </div>
+          <div class="node">
+            <h3>功能 → 逻辑 → 物理架构</h3>
+            <p>用例图与活动图定义“做什么”，N² 矩阵和代理端口定义“如何组织接口”，物理块图落实到舵机、连杆与 3D 打印件。</p>
+            <span class="meta">BDD / IBD / Activity / N²</span>
+          </div>
+          <div class="node">
+            <h3>架构权衡与 V&amp;V</h3>
+            <p>不只画理想图：按权重打分比较旧方案与新方案，经子系统测试（悬空→遥控→落地→实挖）暴露缺陷并闭环修改。</p>
+            <span class="meta">Trade-off → 原型集成测试</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="layer-card">
+        <div class="layer-head">
+          <strong>L3 · iCenter 教学平台工程栈</strong>
+          <small>BUILD &amp; DEBUG</small>
+          <p>郑养波老师 46 页实战平台：让大一大二学生在两周内跑通机械、电控、嵌入式、运动学与视觉全链路。</p>
+        </div>
+        <div class="node-grid">
+          <div class="node">
+            <h3>全地形底盘与机械臂</h3>
+            <p>前后 4 主动轮 + 中间 2 从动轮；前后摆臂 + 3 锥齿轮左右差速；3+ 自由度舵机机械臂 + 自研末端执行器与收集装置。</p>
+            <span class="meta">SolidWorks + 3D 打印装配</span>
+          </div>
+          <div class="node">
+            <h3>电控与单总线协议</h3>
+            <p>12V 降压至 8.4V；ESP32 + MicroPython (Thonny)；单总线 115200bps 串联控制电机 (001–004) 与舵机 (011–024+)。</p>
+            <span class="meta">#idPpwmTtime! · 严禁成环</span>
+          </div>
+          <div class="node">
+            <h3>高阶创新拓展</h3>
+            <p>① 3-DOF 机械臂逆运动学（解析/牛顿雅可比/二分法）实现一键抓取；② MaixCAM Pro + Web/UART2 远程图传遥控。</p>
+            <span class="meta">从手柄微操 → 自主解算</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="cases">
+    <h2>二、三份一手课程资料深度解剖</h2>
+    <p class="lead">三份资料恰好构成完整的教学闭环：课程母包给标准与方法，第 9 组拼算法与视觉创新，第 37 组用 MBSE 把机构迭代做扎实。点击切换查看每份资料的核心工程细节与真实踩坑。</p>
+
+    <div class="case-tabs" role="group" aria-label="切换资料包">
+      <button type="button" class="case-tab" data-case="g9" aria-pressed="true">第 9 组 · 旺仔号（搬方块 + 算法视觉）</button>
+      <button type="button" class="case-tab" data-case="g37" aria-pressed="false">第 37 组 · 挖砂砾 + MBSE 建模</button>
+      <button type="button" class="case-tab" data-case="base" aria-pressed="false">课程母包 · 0920 平台与系统工程</button>
+    </div>
+
+    <div class="case-panel" id="casePanel"></div>
+
+    <div class="compare-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>第 9 组（旺仔火星车 · 笃实 42）</th>
+            <th>第 37 组（物料搬运星球车）</th>
+            <th>课程母包（iCenter 0920 标准案例）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>目标物料</td>
+            <td>立方体小方块</td>
+            <td>松散砂砾</td>
+            <td>砂砾 / 球形矿石 / 立方体矿石</td>
+          </tr>
+          <tr>
+            <td>末端执行器</td>
+            <td>圆弧夹爪 + 梯形卡口滑轨 (6/10 mm) + 三连杆双轴舵机</td>
+            <td>V1 窄小挖勺（力矩过载）→ V2 宽深尖化挖掘机大铲</td>
+            <td>开放自研（夹爪、挖斗或吸盘）</td>
+          </tr>
+          <tr>
+            <td>收集与卸料</td>
+            <td>120 mm 多孔调坡斜板 + 漏斗 + 尾板单轴舵机翻斗</td>
+            <td>架空“桌子”避电路 + 背斗底凹槽连杆（&gt;90° 倾倒可复位）</td>
+            <td>斜坡电动门（因静摩擦角失败）→ 底部舵机翻斗</td>
+          </tr>
+          <tr>
+            <td>算法与软件</td>
+            <td>一键抓取/卸料；解析/牛顿法/二分法逆运动学；MaixCAM + Flask/WebSocket</td>
+            <td>PS2 手柄遥控 + 一键卸沙（MicroPython / ESP32）</td>
+            <td>ESP32 MicroPython 框架、总线指令、鼓励逆解与远程控制</td>
+          </tr>
+          <tr>
+            <td>核心工程教训</td>
+            <td>夹爪变形错位、长斜板落料飞溅、摄像头出厂刷机拖延联调</td>
+            <td>未做虚拟装配导致电池干涉、3D 打印小孔缩水、首轮线路虚接失控</td>
+            <td>忽略沙砾静摩擦角、底盘螺丝防松、电源先通电池后插 USB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="interactive-lab">
+    <h2>三、互动实验：N² 接口矩阵与总线协议</h2>
+    <p class="lead">系统工程最怕只背概念。下面直接把课程里的 6×6 功能单元 N² 矩阵和 ESP32 单总线控制指令做成可点选工具，讲课时可以当场演示“谁给谁传什么信号”。</p>
+
+    <div class="lab-grid">
+      <div class="lab-card">
+        <h3>6×6 功能单元 N² 接口矩阵（点击蓝色格子）</h3>
+        <p class="sub">行 = 输出方，列 = 接收方。点击任意接口单元格，查看子系统间的物质流、能量流与信息流。</p>
+        <div class="n2-wrap">
+          <div class="n2" id="n2Grid"></div>
+        </div>
+        <div class="n2-readout" id="n2Readout">点击矩阵中的任意接口格子，查看它在系统逻辑架构与物理接线中对应的具体信号或物料。</div>
+      </div>
+
+      <div class="lab-card">
+        <h3>单总线指令拆解器（115200 bps）</h3>
+        <p class="sub">ESP32 将 Rx/Tx 合并为单总线，所有设备同时收到指令，只有 ID 匹配的电机或舵机执行动作。</p>
+        <div class="bus-presets" id="busPresets" role="group" aria-label="总线指令示例"></div>
+        <div class="bus-box">
+          <div class="bus-frame" id="busFrame">#001P2000T1000!</div>
+          <div class="bus-parts">
+            <div class="bus-part"><small>设备 ID（3 位）</small><b id="busId">001 · 左前电机</b></div>
+            <div class="bus-part"><small>脉宽 PWM（4 位）</small><b id="busPwm">2000 us</b></div>
+            <div class="bus-part"><small>时间 Time（4 位）</small><b id="busTime">1000 ms</b></div>
+          </div>
+          <p class="bus-meaning" id="busMeaning"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="exhibit-method">
+    <h2>四、如何把火星车技术讲透、展示好？</h2>
+    <p class="lead">无论是汇报演示还是面向本科生的工程导引，最好的展示节奏不是平铺参数，而是沿着“为什么难 → 怎么解 → 哪里会踩坑”五步递进。</p>
+    <div class="steps-grid">
+      <article class="step-card">
+        <span class="step-num">STEP 01 · 先立约束</span>
+        <h3>从轨道出发：为什么不能直飞？</h3>
+        <p>先用 3D 轨道馆建立尺度感：太阳在焦点、火星偏心率大、燃料随速度指数暴涨。一分钟讲透霍曼转移“用时间换燃料”。</p>
+        <a class="link-out" href="../transfer/space/">打开三维轨道馆 →</a>
+      </article>
+      <article class="step-card">
+        <span class="step-num">STEP 02 · 同框对比</span>
+        <h3>把四代火星车 1:1 摆在一起</h3>
+        <p>把勇气、祝融、好奇、毅力同框对比，直接抛两个核心问题：太阳能还是核动力？被动摇臂还是主动悬架？</p>
+        <a class="link-out" href="../?rover=fleet">打开全队 1:1 同框 →</a>
+      </article>
+      <article class="step-card">
+        <span class="step-num">STEP 03 · 拆开看原理</span>
+        <h3>动态越障 + 分层拆解</h3>
+        <p>让车开上岩石看六轮贴地，再拉动拆解条：讲清差速杆、祝融号正十一烷集热窗、主动悬架蟹行和机智号反转双桨。</p>
+        <a class="link-out" href="../?rover=zhurong">打开祝融号解剖 →</a>
+      </article>
+      <article class="step-card">
+        <span class="step-num">STEP 04 · 亮出“失败件”</span>
+        <h3>展示 V1 → V2 的真实权衡</h3>
+        <p>展示第 9 组“没用上的 8 个零件”和第 37 组“健达奇趣蛋”挖勺、静摩擦卡沙的教训——比只展完美成品更能讲懂工程设计。</p>
+        <a class="link-out" href="#cases">回顾两队真实迭代 ↑</a>
+      </article>
+      <article class="step-card">
+        <span class="step-num">STEP 05 · 从系统到代码</span>
+        <h3>一张图串起 MBSE 与实机</h3>
+        <p>把需求→质量屋→N² 接口→SolidWorks 装配→MicroPython 逆解与总线指令连成闭环，让学生知道“画图是为了少返工”。</p>
+        <a class="link-out" href="#interactive-lab">体验 N² 与总线实验 ↑</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="live-portals">
+    <h2>五、GenWorld 火星探测联动展区</h2>
+    <p class="lead">这份知识体系已与 GenWorld 线上 3D 交互展台直接打通，汇报或授课时可随时来回切换。</p>
+    <div class="portal-grid">
+      <a class="portal-card" href="../">
+        <strong>火星车车队 3D 解剖台</strong>
+        <span>毅力号、祝融号、好奇号、勇气/机遇号与机智号，支持模拟火星地表越障巡航与分层拆解。</span>
+        <small>scenes/mars-rover/ ↗</small>
+      </a>
+      <a class="portal-card" href="../?rover=zhurong">
+        <strong>祝融号实拍精建视角</strong>
+        <span>对照天问一号实拍重做四片太阳翼、双集热窗与主副摇臂，支持部件特写与蟹行升降。</span>
+        <small>scenes/mars-rover/?rover=zhurong ↗</small>
+      </a>
+      <a class="portal-card" href="../transfer/space/">
+        <strong>三维地火轨道馆</strong>
+        <span>真实 NASA/USGS/WISE 天体与银河影像、行星椭圆近/远日点对比、概念地火飞船特写。</span>
+        <small>scenes/mars-rover/transfer/space/ ↗</small>
+      </a>
+      <a class="portal-card" href="../transfer/">
+        <strong>二维霍曼原理图</strong>
+        <span>黄道面正投影，亲手切换发射相位，对比“火星领先 27.3° 会合”与“同向 0° 扑空”。</span>
+        <small>scenes/mars-rover/transfer/ ↗</small>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    整理依据：清华 iCenter《火星车实践平台——设计制作、安装调试与创新实践》（郑养波）、系统工程《案例：物料搬运星球车 9.20》、第 37 组 MBSE 案例及经验回顾、第 9 组《旺仔火星车》技术报告与源代码。
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const CASES = {
+    g9: {
+      title: '第 9 组 ·「旺仔号」火星车（笃实 42）',
+      summary: '团队成员：孙旺、郭昱豪、李梓禾、潘桂轩。面向立方体小方块搬运，在机械结构、逆运动学算法和视觉远程控制三条线上都做了扎实探索，并完整保留了 12 个“实际用上的”与 8 个“没用上的” SolidWorks 零件。',
+      kv: [
+        ['机械方案', '圆弧夹取式夹爪 + 梯形卡口滑轨（上 6 mm / 下 10 mm）+ 三连杆双轴舵机传动'],
+        ['收集卸料', '120 mm 多孔调坡斜板（5 mm 间距）→ 漏斗深槽 → 车尾单轴舵机翻斗 + 尾板'],
+        ['算法亮点', '编写解析法、牛顿-拉夫逊雅可比矩阵法、二分法三套 3-DOF 逆运动学解算，实现手柄一键抓取/卸料'],
+        ['视觉拓展', '基于 MaixCAM Pro + Flask/WebSocket 搭出局域网图传控制网页，通过 UART2 对接 ESP32']
+      ],
+      lessons: [
+        '<strong>夹爪长期受力变形</strong>：两个半圆柱闭合错位，导致搬运途中漏掉部分方块。',
+        '<strong>落料路径过长</strong>：高空自由落体经长斜板易飞溅；翻斗仅支持单次卸料，需手动复位。',
+        '<strong>硬件异常拖慢进度</strong>：MaixCAM 出厂系统缺失 WiFi 设置，直到周四下午重刷才打通，导致 ESP32 端接收解码未完全收尾。',
+        '<strong>团队与工期管理</strong>：前期争论偏离核心指标，最后一周 3D 打印机排队紧张，验证了早冻结接口、早打印验证的重要性。'
+      ]
+    },
+    g37: {
+      title: '第 37 组 · 物料搬运星球车（MBSE 系统工程范例）',
+      summary: '面向松散砂砾挖运，完整产出 23 页 SysML 架构报告与 .md3 系统模型，覆盖利益攸关者→需求追溯→质量屋→6×6 N² 接口矩阵→功能/逻辑/物理架构→原型实测闭环。',
+      kv: [
+        ['建模体系', '需求图、用例图、活动图、块定义图 (BDD)、内部块图 (IBD) 与 6×6 功能单元 N² 矩阵'],
+        ['机械臂迭代', 'V1 加长三臂 + 窄小挖勺（“健达奇趣蛋”，力矩过大舵机罢工）→ V2 回归原长 + 宽深尖化挖掘机大铲'],
+        ['背斗迭代', 'V1 脑中斜坡挡板 → V2 内藏背斗无法复位 → V3 架空“桌子”固定舵机 + 背斗底凹槽连杆实现 >90° 倾倒与自动复位'],
+        ['测试流程', '四步实测法：底盘悬空测电机 → 手柄控悬空 → 落地跑全地形 → 实沙挖卸暴露机械与代码缺陷']
+      ],
+      lessons: [
+        '<strong>未做虚拟装配就打印</strong>：背斗下方方块与电池干涉、凹槽太浅导致大角度倾倒时机械臂脱槽，靠现场打磨才装上。',
+        '<strong>3D 打印公差陷阱</strong>：小通孔打印后缩水难以打通，按理论尺寸画的螺丝孔根本拧不进 M3 螺钉。',
+        '<strong>线路虚接致命</strong>：测试期屡现怪异故障，比赛第一轮因线路连接问题失控，直接丢掉首轮成绩。',
+        '<strong>力矩与容积平衡</strong>：挖铲加宽加深同时保持臂长不加长、铲尖削尖降阻，是典型的多目标工程权衡。'
+      ]
+    },
+    base: {
+      title: '课程母包 · 清华 iCenter 火星车实践平台（0920 版）',
+      summary: '包含郑养波老师 46 页实战讲义、系统工程 9.20 标准案例、质量屋、N² 矩阵表格、物理架构模型与现场比赛视频，定义了全课程的硬件底座与工程方法规范。',
+      kv: [
+        ['标准硬件', '六轮四驱全地形车架（摆臂 + 3 锥齿轮差速）、4 总线电机 + 4 转向舵机 + 3+ 机械臂舵机、ESP32 主控'],
+        ['供电安全', '12V 直流电源经稳压器调至 8.4V；严禁带电接线；装臂后必须先通电池后插 USB，防止 360° 舵机乱转'],
+        ['总线规范', '单总线串联 115200bps，ID 补齐 3 位（001–004 电机，011–014 转向，021–024 机械臂），严禁连成环状'],
+        ['典型权衡', '9.20 案例旧方案“斜坡电动门”因忽略 3D 打印件与沙砾静摩擦角导致卸沙失败，经权重打分改为底部舵机翻斗']
+      ],
+      lessons: [
+        '<strong>机械安装红线</strong>：主动轮顶丝必须对准 D 型电机轴平面，否则跑几步就掉轮；底盘螺丝易松动需定期紧固。',
+        '<strong>中值标定先行</strong>：所有舵机必须先单独用广播 255 改好唯一 ID 并回到 1500 us 中位，再串联组装。',
+        '<strong>两项高阶加分</strong>：机械臂逆运动学求解（从按键微调升级为坐标控制）与基于摄像头/串口的远程控制。'
+      ]
+    }
+  };
+
+  const panel = document.getElementById('casePanel');
+  const tabs = [...document.querySelectorAll('.case-tab')];
+  function showCase(id) {
+    const c = CASES[id];
+    panel.innerHTML = `
+      <div class="case-grid">
+        <div>
+          <h3>${c.title}</h3>
+          <p>${c.summary}</p>
+          <div class="kv-list">
+            ${c.kv.map(([k, v]) => `<div class="kv-row"><span>${k}</span><b>${v}</b></div>`).join('')}
+          </div>
+        </div>
+        <div class="lessons-box">
+          <h4>真实工程踩坑与经验</h4>
+          <ul>${c.lessons.map(item => `<li>${item}</li>`).join('')}</ul>
+        </div>
+      </div>`;
+    tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === id)));
+  }
+  tabs.forEach(b => b.onclick = () => showCase(b.dataset.case));
+  showCase('g9');
+
+  const units = ['手柄遥控', '底盘运动', '样品采集', '样品储存', '样品倾倒', '组装稳定'];
+  const links = {
+    '0-1': { label: '运动指令', detail: '信息流：PS2 左摇杆经 ESP32 解码为 4 电机转速与 4 舵机转向角，通过单总线发出。' },
+    '0-2': { label: '抓取指令', detail: '信息流：右摇杆微操或图形键一键逆解，驱动 021–024 机械臂与末端执行器舵机。' },
+    '0-4': { label: '倾倒指令', detail: '信息流：Start/Select 按键触发料斗舵机翻斗（>90°）与自动复位。' },
+    '1-2': { label: '到达信号', detail: '物理位置配合：底盘越障并精准停靠在沙堆或方块托盘前方，使目标落入机械臂工作空间。' },
+    '1-4': { label: '对准料区', detail: '物理位置配合：倒车或转向使车尾尾板/背斗对准指定收集盒。' },
+    '2-3': { label: '物料输入', detail: '物质流：夹爪释放方块经斜板滑入料斗，或挖掘大铲将砂砾倒入背斗。' },
+    '3-4': { label: '待卸物料', detail: '物质流 + 物理接口：储存舱内的方块或砂砾随倾倒机构翻转滑出，需克服静摩擦角。' },
+    '5-1': { label: '承重减振', detail: '物理连接 + 能量流：全地形摆臂与锥齿轮差速维持六轮贴地，底盘固定主控与电池防震。' },
+    '5-2': { label: '基座刚度', detail: '物理连接：车架与机械臂底座承受挖沙反作用力矩，避免松动和舵机堵转。' },
+    '5-3': { label: '空间避让', detail: '物理约束：架空“桌子”与立柱为电池、主控板和线束留出安全空间，避免运动干涉。' }
+  };
+
+  const n2Grid = document.getElementById('n2Grid');
+  const n2Readout = document.getElementById('n2Readout');
+  const n2Buttons = [];
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      if (r === c) {
+        const d = document.createElement('div');
+        d.className = 'n2-cell diag';
+        d.textContent = units[r];
+        n2Grid.appendChild(d);
+      } else if (links[`${r}-${c}`]) {
+        const info = links[`${r}-${c}`];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'n2-cell link';
+        b.textContent = info.label;
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => {
+          n2Buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          n2Readout.innerHTML = `<strong>${units[r]} → ${units[c]}（${info.label}）</strong><br>${info.detail}`;
+        };
+        n2Buttons.push(b);
+        n2Grid.appendChild(b);
+      } else {
+        const e = document.createElement('div');
+        e.className = 'n2-cell';
+        e.textContent = '·';
+        n2Grid.appendChild(e);
+      }
+    }
+  }
+  n2Buttons[0].click();
+
+  const cmds = [
+    { raw: '#001P2000T1000!', id: '001 · 左前总线电机', pwm: '2000 us（正转加速）', time: '1000 ms', meaning: '驱动左前轮电机正向旋转 1 秒。1500 为停止，大于 1500 正转，小于 1500 反转。' },
+    { raw: '#011P1500T0500!', id: '011 · 左前转向舵机', pwm: '1500 us（中位回正）', time: '0500 ms', meaning: '在 0.5 秒内把左前转向舵机转回 1500 us 中心位置，装车前必须先执行中位标定。' },
+    { raw: '#022P1900T0800!', id: '022 · 机械臂二级舵机', pwm: '1900 us（抬臂角度）', time: '0800 ms', meaning: '控制 35 kg·cm 双轴舵机平滑抬起二级臂。T 越大动作越稳，可减少机械冲击与过流。' },
+    { raw: '#255PID001!', id: '255 · 广播地址', pwm: 'PID 配置指令', time: '立即生效', meaning: '单接一个设备时用广播号 255 把默认 ID 000 改为 001；改 ID 时严禁多个设备串联。' }
+  ];
+  const presetsEl = document.getElementById('busPresets');
+  const busBtns = cmds.map((cmd, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = cmd.raw;
+    b.setAttribute('aria-pressed', String(idx === 0));
+    b.onclick = () => {
+      busBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      document.getElementById('busFrame').textContent = cmd.raw;
+      document.getElementById('busId').textContent = cmd.id;
+      document.getElementById('busPwm').textContent = cmd.pwm;
+      document.getElementById('busTime').textContent = cmd.time;
+      document.getElementById('busMeaning').textContent = cmd.meaning;
+    };
+    presetsEl.appendChild(b);
+    return b;
+  });
+  busBtns[0].click();
+  window.__sceneReady = true;
+})();
+</script>
+</body>
+</html>
