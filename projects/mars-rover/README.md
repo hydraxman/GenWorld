@@ -2,6 +2,15 @@
 
 [火星车车队](https://hydraxman.github.io/GenWorld/scenes/mars-rover/) · [直达祝融号](https://hydraxman.github.io/GenWorld/scenes/mars-rover/?rover=zhurong) · [地火霍曼转移实验](https://hydraxman.github.io/GenWorld/scenes/mars-rover/transfer/)
 · [三维地火轨道馆](https://hydraxman.github.io/GenWorld/scenes/mars-rover/transfer/space/)
+· [清华 iCenter 教学火星车试验台](https://hydraxman.github.io/GenWorld/scenes/mars-rover/knowledge/)
+
+## 两辆课程车的试验台
+
+第 9 组外观参考报告的整车和夹爪 CAD 插图，第 37 组参考汇报第 23 页比赛照片。共用开窗车厢、银色主副摆臂、四个带电机的驱动轮与两个独立轴承支承的窄中轮；换装白色对夹工具或黄色铲斗。课程照片和学生原始文件不随站点分发。
+
+取样、越台、绕行、卸料与总线点动共用一个可拖动的时间轴。六个轮胎按同一套台面轮廓求支承高度，再解两侧定长主副摆臂的角度与车身姿态。一个样品依次占据取样盘、工具、车斗和接料盘；第 37 组翻斗由定长推杆与滑槽约束。高挡块可以移开以比较路线。演示为教学运动学，不是学生自动驾驶程序、颗粒动力学、真实悬架受力或实车测试成绩。
+
+硬件表面沿用车队 [Perseverance GLB](https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/) 的裸铝和黑色阳极材质参数，以轮毂颜色/法线图的无标识中心裁片表现驱动轮法兰；包覆微法线仅用于电池外皮。橡胶块纹、辐条、打印塑料与 PCB 均单独建模，不把金属火星轮或光伏贴图当作课程车零件。`extract-materials.py` 从仓库已有 GLB 生成两张局部轮毂图，不需要重复下载整车。
 
 ## 祝融号：哪些细节有依据？
 

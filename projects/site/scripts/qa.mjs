@@ -152,6 +152,15 @@ try {
       await frame.waitForFunction(()=>window.__sceneReady && document.querySelector('#progress'));
       await frame.click('#back');
       await frame.waitForFunction(() => window.__marsDemo?.state.activeId === 'zhurong');
+      await frame.click('#knowledgeLink');
+      await frame.waitForFunction(()=>window.__sceneReady && window.__courseRenderMode==='3d');
+      await frame.click('[data-mode="chassis"]');
+      await frame.$eval('#lessonSeek',el=>{el.value=40;el.dispatchEvent(new Event('input'))});
+      await frame.waitForFunction(()=>document.querySelector('#lessonMeter').textContent.includes('俯仰'));
+      await frame.click('[data-mode="avoid"]');await frame.click('#switchBlock');
+      await frame.waitForFunction(()=>document.querySelector('#lessonExplain').textContent.includes('没有挡块'));
+      await frame.click('[data-demo="grab"][data-team="g37"]');
+      assert.equal(await frame.$eval('[data-variant="g37"]',el=>el.getAttribute('aria-pressed')),'true');
     } else {
       assert.ok(await frame.evaluate(() => window.__modelStats.triangles > 0));
       await frame.click('[data-shot="40.5"]');

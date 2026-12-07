@@ -1,4 +1,4 @@
-"""Rebuild the three Zhurong analog-material maps from the fleet's tracked NASA GLBs.
+"""Rebuild the rover exhibits' analog-material maps from the fleet's tracked NASA GLBs.
 
 Requires Pillow; run manually, not during a site build. GLB buffer views are used
 as named by the export (some images named .jpg are actually PNG or WebP).
@@ -38,3 +38,9 @@ for name, dest in [("tex_panels.jpg", "mer-cells.png"), ("tex_panels_n.jpg", "me
 
 # Byte-for-byte JPEG fallback of the same foil normal as Perseverance's WebP.
 (OUT / "blanket-normal.jpg").write_bytes(image("perseverance.glb", "foil_n.jpg", "image/jpeg"))
+
+# Only the unmarked circular centre of the hub atlas is used on the teaching
+# kit's driven wheel collars; the tyre, shaft and wheel web are original geometry.
+for name, dest in [("mars_2020_hub", "school-hub"), ("mars_2020_hub_n", "school-hub-normal")]:
+    patch = Image.open(BytesIO(image("perseverance.glb", name, "image/jpeg"))).convert("RGB")
+    patch.crop((55, 55, 201, 201)).save(OUT / (dest + ".png"), optimize=True)

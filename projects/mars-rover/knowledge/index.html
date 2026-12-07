@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#110d0b">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./knowledge.css">
+<link rel="stylesheet" href="./knowledge.css?workbench=2">
 <title>清华 iCenter 火星车 · 3D 联动与知识图谱 | GenWorld</title>
 </head>
 <body>
@@ -22,8 +22,8 @@
 <main>
   <div class="hero">
     <div>
-      <h1>清华 iCenter 火星车 · 3D 联动解剖与知识图谱</h1>
-      <p>把课程平台、第 9 组「旺仔号」与第 37 组 MBSE 案例做成可动 3D 实体：点选下方机制，机械臂、夹爪、差速齿轮与翻斗同步动作。</p>
+      <h1>清华 iCenter 火星车试验台</h1>
+      <p>同一副六轮底盘，两种取样工具。一辆夹方块，一辆铲砂砾。</p>
     </div>
     <div class="pill-row">
       <a href="#graph">知识关联图谱</a>
@@ -36,60 +36,66 @@
   <section class="workbench" aria-label="清华教学火星车三维联动工作台">
     <div class="stage-card">
       <div id="stage">
-        <canvas id="roverCanvas" aria-label="清华 iCenter 教学火星车 3D 模型，可拖动旋转与滚轮缩放"></canvas>
+        <canvas id="roverCanvas" tabindex="0" aria-label="教学火星车：拖动旋转，滚轮缩放；也可用方向键旋转，点部件查看动作"></canvas>
+        <div id="stageStatus" role="status">正在装配教学车…</div>
+        <svg id="pointerLine" aria-hidden="true"><path/><circle r="3"/></svg><span id="partTag" hidden></span>
         <div class="stage-hud">
           <div class="hud-group" role="group" aria-label="切换学生组构型">
-            <button type="button" data-variant="g9" aria-pressed="true">第 9 组 · 旺仔号（夹方块）</button>
-            <button type="button" data-variant="g37" aria-pressed="false">第 37 组 · 挖砂砾（MBSE）</button>
+            <button type="button" data-variant="g9" aria-pressed="true">09　旺仔号</button>
+            <button type="button" data-variant="g37" aria-pressed="false">37　砂砾车</button>
           </div>
           <div class="hud-group">
             <button type="button" id="btnResetCam">复位视角</button>
           </div>
         </div>
         <div class="stage-caption">
-          <span id="stageHint">拖动旋转 · 滚轮缩放 · 复用车队隔热纹理与电池贴图</span>
-          <span id="stageMode">当前演示：整车待命</span>
+          <span id="stageHint">拖动旋转 · 点部件观察</span>
+          <span id="stageMode">整车</span>
         </div>
       </div>
       <div class="stage-bar">
-        <button type="button" class="btn-mini" id="btnExplodeToggle">分层拆解</button>
+        <button type="button" class="btn-mini play" id="lessonPlay">演示取样</button>
+        <label for="lessonSeek">动作进度</label><input id="lessonSeek" type="range" min="0" max="100" step="1" value="0">
+        <button id="switchBlock" type="button" class="btn-mini" hidden>移开障碍</button>
+      </div>
+      <div class="stage-bar assembly">
+        <button type="button" class="btn-mini" aria-pressed="false" id="btnExplodeToggle">分层拆解</button>
         <label for="explodeSlider">拆解度</label>
         <input id="explodeSlider" type="range" min="0" max="100" value="0" step="1">
         <output id="explodeOut">0%</output>
+        <button type="button" class="btn-mini" id="cutaway" aria-pressed="false">透视车厢</button>
       </div>
     </div>
 
     <aside class="link-panel" aria-label="机构原理联动面板">
-      <h2>点选模块，看 3D 联动演示</h2>
+      <h2>选择试验</h2>
       <div class="action-grid" id="actionGrid">
-        <button type="button" class="action-btn" data-mode="grab" aria-pressed="false">
-          <strong>抓取与装料联动</strong>
-          <small>3-DOF 逆解 + 夹爪/大铲</small>
-        </button>
-        <button type="button" class="action-btn" data-mode="chassis" aria-pressed="false">
-          <strong>全地形摇臂差速</strong>
-          <small>3 锥齿轮 + 四驱转向</small>
-        </button>
-        <button type="button" class="action-btn" data-mode="dump" aria-pressed="false">
-          <strong>翻斗卸料与防卡</strong>
-          <small>&gt;90° 倾倒 + 自动复位</small>
-        </button>
-        <button type="button" class="action-btn" data-mode="bus" aria-pressed="false">
-          <strong>ESP32 电控与总线</strong>
-          <small>12V→8.4V · 单总线指令</small>
-        </button>
+        <button type="button" class="action-btn" data-mode="grab" aria-pressed="false">取样装车</button>
+        <button type="button" class="action-btn" data-mode="chassis" aria-pressed="false">越过矮台</button>
+        <button type="button" class="action-btn" data-mode="avoid" aria-pressed="false">绕开高障</button>
+        <button type="button" class="action-btn" data-mode="dump" aria-pressed="false">翻斗卸料</button>
+        <button type="button" class="action-btn" data-mode="bus" aria-pressed="false">总线点动</button>
       </div>
-      <div class="callout-card" id="calloutCard"></div>
+      <div class="callout-card" id="calloutCard"><h3 id="lessonTitle">从哪一处看起？</h3>
+        <svg id="mechanismSketch" viewBox="0 0 320 118" role="img" aria-labelledby="sketchTitle sketchDesc">
+          <title id="sketchTitle">机构侧视图</title><desc id="sketchDesc">图中的部件位置和上方三维试验台来自同一姿态。</desc>
+          <g id="sketchInk"></g>
+        </svg>
+        <p id="lessonExplain">选一次取样，看末端怎样把物料送进车斗。</p>
+        <div id="phaseRail" role="group" aria-label="直接查看动作阶段"></div>
+        <output id="lessonMeter"></output>
+      </div>
     </aside>
   </section>
 
   <!-- 2. Interactive Knowledge Graph -->
   <section id="graph">
-    <h2>知识建模与关联图谱（点击任意节点）</h2>
-    <p class="sec-sub">从左到右贯通 <strong>L1 深空物理约束 → L2 系统工程 MBSE → L3 教学实机实现</strong>。点击节点高亮因果连线，并可一键联动上方 3D 火星车。</p>
+    <h2>从任务找到车上的部件</h2>
+    <p class="sec-sub">选一个知识点，看它与哪项设计、哪次试验有关。</p>
     <div class="graph-wrap">
       <div class="graph-box">
-        <svg id="kgSvg" viewBox="0 0 820 390" role="img" aria-label="火星车三层知识关联图谱">
+        <svg id="kgSvg" viewBox="0 0 820 350" role="group" aria-labelledby="school-graph-title school-graph-desc">
+          <title id="school-graph-title">火星车的任务、设计和试验</title><desc id="school-graph-desc">选择节点可以追踪相邻关系并进入对应的机构试验。</desc>
           <text x="120" y="24" text-anchor="middle" fill="#ef8a4c" font-size="12" font-weight="700">L1 · 深空任务与真实火星车</text>
           <text x="410" y="24" text-anchor="middle" fill="#72dbd5" font-size="12" font-weight="700">L2 · 系统工程 MBSE</text>
           <text x="700" y="24" text-anchor="middle" fill="#f5cd79" font-size="12" font-weight="700">L3 · iCenter 教学实机</text>
@@ -103,8 +109,8 @@
 
   <!-- 3. Visual Iteration Comparison Diagrams -->
   <section id="iterations">
-    <h2>图文复盘：为什么 V1 失败、V2 成功？</h2>
-    <p class="sec-sub">工程展示最有说服力的不是完美成品，而是把“为什么改”画清楚。下面三张对照图均来自第 9 组与第 37 组真实迭代。</p>
+    <h2>三处改动，三种取舍</h2>
+    <p class="sec-sub">对照课程案例和两组报告。改过的零件，不代表所有问题都已解决。</p>
     <div class="iter-grid">
       <article class="iter-card">
         <h3>① 第 37 组挖铲：力矩过载 → 宽深尖化</h3>
@@ -122,17 +128,18 @@
           <polygon points="304,96 338,108 326,120 298,112" fill="#2a5856" stroke="#72dbd5" stroke-width="1.8"/>
           <text x="198" y="136" fill="#c9b9ad" font-size="10.5">降阻增容，舵机稳定输出</text>
         </svg>
-        <p>V1 加长第三节臂导致力矩过大、舵机频频堵转；V2 <b>回归原长 + 宽深大铲 + 铲尖削尖</b>，挖沙效率翻倍。</p>
+        <p>第 37 组回顾：加长臂让舵机容易停转。后来缩短力臂，加宽、加深铲斗并把铲口做尖，未给出效率倍数。</p>
+        <button class="lesson-link" data-demo="grab" data-team="g37">看黄色铲斗怎样收砂</button>
       </article>
 
       <article class="iter-card">
-        <h3>② 卸沙装置：静摩擦卡沙 → &gt;90° 凹槽翻斗</h3>
+        <h3>② 卸砂：开门，还是翻斗？</h3>
         <svg viewBox="0 0 360 155" role="img" aria-label="卸沙装置摩擦角与凹槽翻斗对比">
           <rect x="8" y="8" width="164" height="139" rx="6" fill="#1a1310" stroke="#47332a"/>
           <text x="18" y="27" fill="#e67e73" font-size="11.5" font-weight="700">旧方案 · 固定斜坡电动门</text>
           <line x1="26" y1="62" x2="146" y2="108" stroke="#9c8a7e" stroke-width="4"/>
           <circle cx="72" cy="74" r="10" fill="#b8865c"/><circle cx="92" cy="82" r="9" fill="#b8865c"/>
-          <text x="18" y="136" fill="#c9b9ad" font-size="10.5">PLA 粗糙→静摩擦角过大滑不动</text>
+          <text x="18" y="136" fill="#c9b9ad" font-size="10.5">坡度不够，开门后仍剩下砂砾</text>
           <rect x="188" y="8" width="164" height="139" rx="6" fill="#141e1e" stroke="#2f5855"/>
           <text x="198" y="27" fill="#72dbd5" font-size="11.5" font-weight="700">最终版 · 架空桌 + 凹槽连杆</text>
           <rect x="210" y="96" width="110" height="8" fill="#6b7f82"/>
@@ -140,13 +147,14 @@
           <line x1="306" y1="104" x2="306" y2="122" stroke="#6b7f82" stroke-width="3"/>
           <path d="M236 86 L296 42 L318 68" fill="none" stroke="#72dbd5" stroke-width="4"/>
           <line x1="262" y1="96" x2="274" y2="62" stroke="#ef8a4c" stroke-width="4"/>
-          <text x="198" y="136" fill="#c9b9ad" font-size="10.5">主动顶起 &gt;90° 彻底卸沙并复位</text>
+          <text x="198" y="136" fill="#c9b9ad" font-size="10.5">推杆沿槽顶起背斗</text>
         </svg>
-        <p>课程 9.20 与第 37 组都踩过斜坡卡沙坑：改用<b>架空“桌子”避开电路 + 舵机凹槽连杆</b>，彻底卸料且不脱槽。</p>
+        <p>左图是 9.20 案例遇到的斜坡卡砂；右图是第 37 组的架空翻斗。该组报告记录了电池干涉和浅槽脱杆，不能把设想的翻角当成实测结果。</p>
+        <button class="lesson-link" data-demo="dump" data-team="g37">看背斗的转轴与出料口</button>
       </article>
 
       <article class="iter-card">
-        <h3>③ 第 9 组夹爪：梯形滑轨 + 3-DOF 逆运动学</h3>
+        <h3>③ 第 9 组：臂管位置，夹爪管开合</h3>
         <svg viewBox="0 0 360 155" role="img" aria-label="第9组圆弧夹爪与三连杆机构">
           <rect x="8" y="8" width="164" height="139" rx="6" fill="#181512" stroke="#47392e"/>
           <text x="18" y="27" fill="#f5cd79" font-size="11.5" font-weight="700">梯形槽滑轨 + 三连杆</text>
@@ -163,18 +171,19 @@
           <line x1="218" y1="108" x2="262" y2="62" stroke="#72dbd5" stroke-width="4"/>
           <line x1="262" y1="62" x2="322" y2="78" stroke="#f5cd79" stroke-width="4"/>
           <circle cx="322" cy="78" r="5" fill="#f2b94b"/>
-          <text x="228" y="96" fill="#c9b9ad" font-size="10">L1=13, L2=16</text>
-          <text x="198" y="136" fill="#c9b9ad" font-size="10.5">解析 / 牛顿雅可比 / 二分三解</text>
+          <text x="228" y="96" fill="#c9b9ad" font-size="10">关节角</text>
+          <text x="198" y="136" fill="#c9b9ad" font-size="10.5">逆解求的是位置，不是夹紧力</text>
         </svg>
-        <p>第 9 组为小方块设计圆弧夹爪与 <b>6/10 mm 梯形滑轨</b>，并用三套逆运动学算法把多键微调升级为<b>一键抓取</b>。</p>
+        <p>第 9 组的连杆把舵机转动变成两爪平移。轨道要防脱，也要留出打印间隙；报告记载，夹爪变形后会漏掉方块。</p>
+        <button class="lesson-link" data-demo="grab" data-team="g9">看滑块和中央拨杆</button>
       </article>
     </div>
   </section>
 
   <!-- 4. Interactive N2 Matrix + Live Bus Protocol -->
   <section id="lab">
-    <h2>互动实验：点矩阵与总线指令，直接驱动上方 3D 车</h2>
-    <p class="sec-sub">把第 37 组的 6×6 功能单元 N² 接口矩阵与 ESP32 单总线指令连到 3D 模型上：点哪条指令，车上对应的电机或舵机立刻动作。</p>
+    <h2>接口和指令分别管什么？</h2>
+    <p class="sec-sub">矩阵按第 37 组的六个功能单元改绘；指令只作用于虚拟车，不连接实物。第 9 组做出了图传，网页到执行器的控制未全部完成。</p>
     <div class="lab-grid">
       <div class="lab-card">
         <h3>6×6 功能单元 N² 接口矩阵</h3>
@@ -201,7 +210,7 @@
   <!-- 5. 5-step presentation rhythm -->
   <section id="method">
     <h2>火星车技术展示的五步叙事节奏</h2>
-    <p class="sec-sub">汇报与教学时按“约束 → 对比 → 拆解 → 失败权衡 → 系统闭环”推进，每一步都有对应互动展区支撑。</p>
+    <p class="sec-sub">讲给第一次见到这两辆车的人，可以按这个顺序看。</p>
     <div class="flow-grid">
       <article class="flow-step"><span>01 · 轨道约束</span><strong>为什么绕椭圆去火星？</strong><p>先用 3D 轨道馆讲透霍曼转移“用时间换燃料”。</p><a href="../transfer/space/">打开三维轨道馆 →</a></article>
       <article class="flow-step"><span>02 · 真车对比</span><strong>1:1 四代同框</strong><p>对比核动力与太阳能、被动摇臂与祝融主动悬架。</p><a href="../?rover=fleet">打开车队同框 →</a></article>
@@ -212,11 +221,11 @@
   </section>
 
   <footer>
-    资料来源：清华 iCenter《火星车实践平台》（郑养波）、系统工程 9.20 标准案例、第 37 组 MBSE 案例及复盘、第 9 组《旺仔火星车》报告与源码。3D 材质复用 GenWorld 车队隔热毯法线与电池纹理。
+    外形依据 iCenter 课程讲义、第 9 组整车照片和夹爪 CAD 图、第 37 组汇报第 23 页比赛照片。模型复用 NASA 毅力号的金属材质参数及包覆面微法线。动作、避障路线和接地是教学运动学示意，不是学生程序回放或实测越障性能。
   </footer>
 </main>
 
 <script src="../vendor/three-bundle.js"></script>
-<script type="module" src="./knowledge.js"></script>
+<script type="module" src="./knowledge.js?workbench=2"></script>
 </body>
 </html>
