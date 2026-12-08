@@ -31,7 +31,7 @@ export const scenes = [
   },
   {
     id: 'mars-rover', title: '火星车车队解剖台', english: 'MARS ROVER FLEET',
-    category: '航天 × 工程与轨道', description: '在模拟火星地表拆解四型探测车，或进入三维轨道馆，在银河星空下对照地球和火星的近日点、远日点，观察飞船如何与火星会合。',
+    category: '航天 × 工程与轨道', description: '拆开四型探测车看悬架，到清华教学车试验台看越障、绕行与装砂，也可以在日心轨道图上观察飞船与火星会合。',
     detail: '4 型车 + 机智号 · 二维原理图与三维地火轨道',
     source: 'scenes/mars-rover/', number: '06',
   },

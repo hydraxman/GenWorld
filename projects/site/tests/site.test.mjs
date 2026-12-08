@@ -33,7 +33,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'knowledge-prototype/framework.svg'].map(file => `scenes/knowledge-atlas/${file}`),
     ...['index.html', 'transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
       'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',
-      ...['course','hardware','running-gear','platform','sampler','links','lesson'].map(name=>`knowledge/${name}.js`),
+      ...['course','hardware','running-gear','platform','sampler','gravel-scoop','links','lesson'].map(name=>`knowledge/${name}.js`),
       'materials/school-hub.png','materials/school-hub-normal.png',
       'transfer/space/index.html', 'transfer/space/space.css', 'transfer/space/exhibit.js', 'transfer/space/orbits.js',
       ...['earth','mars','sun','galaxy'].map(name=>`transfer/space/maps/${name}.webp`),

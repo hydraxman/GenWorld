@@ -1,6 +1,6 @@
-import {buildICenterRover,loadPlatformMaterials} from '../icenter-rover.js?workbench=2';
+import {buildICenterRover,loadPlatformMaterials} from '../icenter-rover.js?trials=3';
 import {knowledgeLinks} from './links.js';
-import {lessonView} from './lesson.js';
+import {lessonView} from './lesson.js?trials=3';
 
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
 const stage=$('stage'),canvas=$('roverCanvas'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,7 +28,7 @@ async function boot(){
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   }
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.025,35),controls=new window.OrbitControls(camera,canvas);
-  controls.enablePan=false;controls.enableDamping=false;controls.minDistance=.36;controls.maxDistance=9;
+  controls.enablePan=false;controls.enableDamping=false;controls.minDistance=.36;controls.maxDistance=16;
   controls.maxPolarAngle=Math.PI*.489;
   if(renderer){
     const env=new window.RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
@@ -62,24 +62,42 @@ async function boot(){
   const stain=new T.MeshBasicMaterial({map:new T.CanvasTexture(shades),transparent:true,opacity:.61,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
   const patches=rig.wheels.map(w=>{const p=new T.Mesh(new T.PlaneGeometry(w.w*3.35,.062),stain);
     p.rotation.x=-Math.PI/2;scene.add(p);return p});
-  let playing=false,frame=0,last=0,motion=null,width=1,height=1,inView=true,dirtyPose=true;
-  const follow=V(),lastFollow=V(),tmp=V(),ray=new T.Raycaster(),clock=$('lessonSeek');
+  let playing=false,frame=0,last=0,motion=null,width=1,height=1,inView=true,dirtyPose=true,closeDrive=false;
+  const tmp=V(),lastFocus=V(),zero=V(),ray=new T.Raycaster(),clock=$('lessonSeek');
   const read=lessonView(rig,u=>seek(u));
   function invalidate(){if(!frame&&inView&&!document.hidden)frame=requestAnimationFrame(draw)}
-  function followPoint(){if(!rig.state.moving)return follow.set(0,0,0);
-    return follow.copy(rig.vehicle.position).multiplyScalar(rig.state.mode==='avoid'?.48:1)}
+  const focusOffset=()=>closeDrive&&rig.state.moving?rig.vehicle.position:zero;
   function view(id,immediate=false){
-    const v=rig.cameraViews[id],narrow=Math.max(1,(id==='avoid'?1.7:1.35)/camera.aspect);
-    const trg=V(...v.target).add(followPoint());
-    const delta=V(...v.pos).sub(V(...v.target)).multiplyScalar(narrow*(rig.state.explode?1.22:1));
-    if(immediate||reduced){motion=null;camera.position.copy(trg).add(delta);controls.target.copy(trg);controls.update()}
-    else motion={a:camera.position.clone().sub(followPoint()),b:V(...v.target).add(delta),
-      src:controls.target.clone().sub(followPoint()),dst:V(...v.target),at:performance.now()};
-    lastFollow.copy(followPoint());invalidate();
+    const v=rig.cameraViews[id],narrow=Math.max(1,1.35/camera.aspect);
+    const trg=V(...v.target),delta=V(...v.pos).sub(trg),fp=focusOffset();
+    if(['avoid','chassis'].includes(id)&&!closeDrive){
+      // Frame the road, not the current wheelbase. Forward motion and the
+      // clearance to the obstacle must remain visible from a stationary camera.
+      const bypass=id==='avoid';trg.set(bypass?-.20:0,bypass?.14:.18,.035);
+      delta.set(...(bypass?[1.0,1.65,-.70]:[1.45,.78,.56])).normalize();
+      const right=V().crossVectors(camera.up,delta).normalize(),up=V().crossVectors(delta,right);
+      const tan=Math.tan(T.MathUtils.degToRad(camera.fov*.5));let fit=1;
+      for(const x of (bypass?[-.88,.32]:[-.31,.37]))for(const z of (bypass?[-2.75,2.95]:[-.99,1.15]))for(const y of [0,.46]){
+        const q=V(x,y,z).sub(trg);
+        fit=Math.max(fit,q.dot(delta)+Math.max(Math.abs(q.dot(right))/(tan*camera.aspect*.94),Math.abs(q.dot(up))/(tan*.82)));
+      }
+      delta.multiplyScalar(fit);
+    }else if(closeDrive&&rig.state.moving){trg.set(0,.17,.04);delta.set(1.02,.45,.54).multiplyScalar(narrow)}
+    else if(id==='grab'&&rig.state.variant==='g37'){trg.set(0,.222,.12);delta.set(1,.63,.36).multiplyScalar(narrow)}
+    else delta.multiplyScalar(narrow*(rig.state.explode?1.22:1));
+    if(immediate||reduced){motion=null;controls.target.copy(trg).add(fp);camera.position.copy(controls.target).add(delta);controls.update()}
+    else motion={a:camera.position.clone().sub(fp),b:trg.clone().add(delta),src:controls.target.clone().sub(fp),dst:trg,at:performance.now()};
+    lastFocus.copy(fp);
+    invalidate();
   }
   function controlsUI(){
     const s=rig.state;
     press('[data-variant]','variant',s.variant);press('[data-mode]','mode',s.mode);
+    $('grabName').textContent=s.variant==='g37'?'铲砂装车':'夹取方块';
+    $('cutaway').textContent=s.mode==='grab'&&s.variant==='g37'?'透视斗壁':'透视车厢';
+    $('driveLens').hidden=!s.moving||!renderer;$('driveLens').setAttribute('aria-pressed',String(closeDrive));$('driveLens').textContent=closeDrive?'看全程':'跟车近看';
+    $('stageHint').textContent=s.moving?`${s.mode==='chassis'?'越障爬坡':'停车绕障'}　·　已行驶 ${s.travel.toFixed(2)} m`:
+      renderer?'拖动旋转 · 点部件观察':'二维机构图';
     $('explodeSlider').value=Math.round(s.explode*100);$('explodeOut').value=`${Math.round(s.explode*100)}%`;
     $('btnExplodeToggle').setAttribute('aria-pressed',String(s.explode>0));$('btnExplodeToggle').textContent=s.explode?'合拢':'分层拆解';
     $('switchBlock').hidden=s.mode!=='avoid';$('switchBlock').textContent=s.block?'移开障碍':'放回障碍';
@@ -89,13 +107,13 @@ async function boot(){
     clock.setAttribute('aria-valuetext',`${clock.value}%`);
   }
   function choose(mode,device,scroll=false){
-    rig.setMode(mode,mode==='bus'?(device||'022'):null);playing=!reduced&&mode!=='overview';dirtyPose=true;last=0;
+    closeDrive=false;rig.setMode(mode,mode==='bus'?(device||'022'):null);playing=!reduced&&mode!=='overview';dirtyPose=true;last=0;
     selectTopic(mode);view(mode);controlsUI();if(scroll)jumpToStage();
   }
   startDemo=choose;
   function seek(t){playing=false;rig.seek(t);dirtyPose=true;controlsUI();invalidate()}
   function zoomOutForInspection(e){
-    if(e>0&&rig.state.mode!=='overview'){rig.setMode('overview');selectTopic('overview')}
+    if(e>0&&rig.state.mode!=='overview'){closeDrive=false;rig.setMode('overview');selectTopic('overview')}
     playing=false;const old=rig.state.explode;rig.setExplode(e);dirtyPose=true;controlsUI();
     if((!old)!==(!e))view('overview');invalidate();
   }
@@ -119,6 +137,7 @@ async function boot(){
     $('cutaway').setAttribute('aria-pressed',String(on));rig.cut(on);invalidate();
   };
   $('btnResetCam').onclick=()=>view(rig.state.mode);
+  $('driveLens').onclick=()=>{closeDrive=!closeDrive;view(rig.state.mode);controlsUI()};
   controls.addEventListener('change',invalidate);controls.addEventListener('start',()=>{motion=null});
   let down;
   canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -146,13 +165,13 @@ async function boot(){
   function draw(now){
     frame=0;const dt=last?Math.min(.10,(now-last)/1000):0;last=now;
     if(playing){rig.update(dt);dirtyPose=true;if(rig.state.progress>=1)playing=false;controlsUI()}
-    const s=rig.state,fp=followPoint();
+    const s=rig.state,fp=focusOffset();
     if(motion){
       const t=Math.min(1,(now-motion.at)/430),u=1-(1-t)**3;
       controls.target.lerpVectors(motion.src,motion.dst,u).add(fp);camera.position.lerpVectors(motion.a,motion.b,u).add(fp);
       if(t>=1)motion=null;
-    }else{tmp.subVectors(fp,lastFollow);camera.position.add(tmp);controls.target.add(tmp)}
-    lastFollow.copy(fp);controls.update();camera.updateMatrixWorld();
+    }else{tmp.subVectors(fp,lastFocus);controls.target.add(tmp);camera.position.add(tmp)}
+    lastFocus.copy(fp);controls.update();camera.updateMatrixWorld();
     if(dirtyPose){
       rig.wheels.forEach((w,i)=>{const a=w.spin.getWorldPosition(tmp),p=patches[i];
         p.position.set(a.x,rig.heightAt(a.x,a.z)+.0008,a.z);p.rotation.z=-(rig.vehicle.rotation.y+w.turn.rotation.y);
@@ -176,7 +195,10 @@ async function boot(){
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;inView=false;fail(new Error('WebGL context lost'))});
   document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)invalidate()});
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;last=0;if(inView)invalidate()}).observe(stage);
-  new ResizeObserver(resize).observe(stage);resize();controlsUI();$('stageStatus').hidden=true;draw(performance.now());
+  const query=new URLSearchParams(location.search),requested=query.get('demo');
+  if(query.get('team')==='g37')rig.setVariant('g37');
+  const first=['grab','avoid','chassis','dump','bus','overview'].includes(requested)?requested:'chassis';
+  choose(first);new ResizeObserver(resize).observe(stage);resize();controlsUI();$('stageStatus').hidden=true;draw(performance.now());
   window.__courseRenderMode=renderer?'3d':'diagram';window.__sceneReady=true;
 }
 boot().catch(fail);

@@ -155,6 +155,11 @@ footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line);
   .action-grid, .bus-parts { grid-template-columns: 1fr; }
 }
 .workbench{margin-top:0;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
+.trial-launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);background:#161817}
+.trial{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 3px;color:var(--mid);font-size:14px;font-weight:650;border-bottom:2px solid transparent}
+.trial+.trial{border-left:1px solid var(--line)}.trial svg{width:34px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+.trial:hover,.trial[aria-pressed=true]{color:var(--gold);background:#2c281e}.trial[aria-pressed=true]{border-bottom-color:var(--gold)}
+@media(max-width:600px){.trial{gap:4px;font-size:12px}.trial svg{width:23px}}
 #stage{height:clamp(370px,53vh,610px);min-height:0;flex:1 0 auto;background:linear-gradient(164deg,#293435,#182022 72%)}
 #roverCanvas,#pointerLine{position:absolute;inset:0;width:100%;height:100%}
 #pointerLine{pointer-events:none;overflow:hidden}#pointerLine path{fill:none;stroke:#e5c785;stroke-width:1.2}

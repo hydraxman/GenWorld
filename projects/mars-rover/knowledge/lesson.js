@@ -1,4 +1,4 @@
-import {drivePose} from './course.js';
+import {drivePose} from './course.js?trials=3';
 
 // The stage rail uses the very same breakpoints as the rig, including when seeking backwards.
 const rails={overview:['整车'],grab:['对准','合拢','抬升','转运','落料','入斗'],
@@ -61,16 +61,23 @@ export function lessonView(rig,onSeek){
       };
     }
     txt(14,15,s.mode==='bus'?`指令去向 · ${devices[s.cmd]||'控制板'}`:'侧视 · 工具与物料');
+    const scoop=s.mode==='grab'&&s.variant==='g37';
     const linkage=path(silver,3),joints=rig.joints.map(()=>newEl('circle',{r:3.3,fill:gold})),bed=path(teal,3),
       seat=newEl('path',{d:'M-5 -2L0 3 5 -2',stroke:teal,'stroke-width':2,fill:'none'}),
       object=newEl('rect',{width:7,height:7,rx:s.variant==='g9'?0:3,fill:gold});
-    txt(14,113,s.mode==='bus'?'每个地址只选择一个执行器。':'金色：样品　　青色：工具 / 接料位置');
+    const grains=scoop?rig.sample.children[1].children.filter((_,i)=>i%5===0).map(g=>[g,newEl('circle',{r:1.55,fill:gold})]):[];
+    if(scoop)object.setAttribute('display','none');
+    txt(14,113,s.mode==='bus'?'每个地址只选择一个执行器。':scoop?'黄色颗粒：砂砾　　青线：斗底与铲口':'金色：样品　　青色：工具 / 接料位置');
     return ()=>{
       const xy=o=>{const p=wp(o);return [144+(p.z-rig.vehicle.position.z)*231,93-p.y*147]};
       const points=rig.joints.map(xy);linkage.setAttribute('d',line([...points,xy(rig.toolSeat)]));
       points.forEach(([x,y],i)=>{joints[i].setAttribute('cx',x);joints[i].setAttribute('cy',y)});
       const [x,y]=xy(rig.binSeat);bed.setAttribute('d',`M${x-13} ${y-1}v5h26v-5`);
-      seat.setAttribute('transform',`translate(${xy(rig.toolSeat).join(' ')})`);
+      if(scoop){
+        const [tx,ty]=xy(rig.toolSeat),[ex,ey]=xy(rig.scoopEdge);
+        seat.setAttribute('d',line([xy(rig.joints.at(-1)),[tx-(ex-tx)*.58,ty-(ey-ty)*.58],[tx,ty+1],[ex,ey]]));
+        for(const [g,c] of grains){const [x,y]=xy(g);c.setAttribute('cx',x);c.setAttribute('cy',y)}
+      }else seat.setAttribute('transform',`translate(${xy(rig.toolSeat).join(' ')})`);
       const [u,v]=xy(s.mode==='bus'?rig.state.anchor:rig.sample);object.setAttribute('x',u-3.5);object.setAttribute('y',v-3.5);
     };
   }
@@ -79,19 +86,19 @@ export function lessonView(rig,onSeek){
     const tag=s.mode==='bus'?devices[s.cmd]:s.mode==='avoid'&&s.block&&p<=1?'高障碍':
       s.mode==='chassis'?['近侧前轮','近侧前轮','近侧中轮','近侧后轮','近侧后轮'][p]:
       s.mode==='grab'?(p>=4?'样品':v?'圆弧夹爪':'黄色铲斗'):s.mode==='dump'&&p>=2?'卸出的样品':anchorNames[s.mode];
-    const names=s.mode==='avoid'&&!s.block?['起步','直行','直行','直行','到达']:rails[s.mode],key=[s.mode,s.variant,s.block,s.cmd,s.explode>0].join(':');
+    const names=!v&&s.mode==='grab'?['降斗','切入','卷斗','转运','倾卸','入斗']:s.mode==='avoid'&&!s.block?['起步','直行','直行','直行','到达']:rails[s.mode],key=[s.mode,s.variant,s.block,s.cmd,s.explode>0].join(':');
     if(key!==prev){
       prev=key;previousPhase=-1;updateSketch=diagram(s);
       $('lessonTitle').textContent=({overview:v?'旺仔号：一副底盘，两种轮子':'砂砾车：同一底盘，换了工具',grab:v?'顺着方块，看它走一遍':'砂砾从铲口到背斗',chassis:'哪只车轮先爬上斜面？',avoid:'同一个路口，有障碍才绕',dump:v?'打开料斗，看方块落在哪里':'推杆怎样抬起背斗？',bus:devices[s.cmd]||'总线点动'})[s.mode];
       $('phaseRail').replaceChildren();buttons=s.explode>0?[]:names.map((name,i)=>{
         const el=document.createElement('button');el.type='button';el.textContent=name;
-        el.onclick=()=>onSeek(rig.stages[s.mode][i]);$('phaseRail').append(el);return el;
+        el.onclick=()=>onSeek(s.stops[i]);$('phaseRail').append(el);return el;
       });
     }
     if(previousPhase!==p){
       previousPhase=p;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p)));
       const grab=v?['开爪，对准取样盘上这枚方块。','拨杆转动，两根连杆沿滑轨拉拢白色夹爪。','方块随夹爪抬起，底下的取样盘已经空了。','转台把方块送到斜槽上方。','夹爪张开；方块先下落，再沿斜槽滑入料斗。','方块留在车上，可以单独演示翻斗卸料。']:
-        ['铲口朝向取样盘里的砂砾。','铲口收拢，托住这簇砂砾。','铲斗卷起，砂砾随斗离开取样盘。','转台带着铲斗越过车厢前沿。','铲口转向黄色背斗，砂砾落入斗内。','砂砾已装车。短臂减小了舵机要承受的力矩。'];
+        ['铲口先降到砂堆前方，贴近盘面。','薄刃向前平推，遇到的颗粒依次从铲口进入。盘边的砂砾不动。','铲口朝上收斗，斗底托住砂砾，再抬臂。','保持斗口上仰，转到黄色背斗上方。','手腕翻转，前排砂砾先越过铲唇，后排跟着落入背斗。','砂砾留在背斗里，空铲抬离斗沿。'];
       const notes={
         overview:[v?'实物的白色开窗车厢、银色摆臂和中间窄辐条轮都能在这里找到。点取样或点车上的夹爪。':'灰色上臂接黄色前臂；宽铲和背斗的颜色与第 37 组比赛照片一致。'],
         grab,chassis:['两侧从平地出发。矮台只放在近侧轮迹上。','前轮沿斜面上升，另一侧仍在平面上。','中轮没有驱动电机，但仍通过轴承连在副摆臂上。','后轮过台，副摆臂绕铰点回转。','最后一轮下坡，两侧回到同一高度。'],
@@ -104,7 +111,7 @@ export function lessonView(rig,onSeek){
     $('lessonMeter').textContent=s.mode==='chassis'?`轮心最高抬升 ${(s.raised*1000).toFixed(0)} mm　·　车体俯仰 ${(s.pitch*180/Math.PI).toFixed(1)}°（模型）`:
       s.mode==='avoid'?`前方测距 ${s.range===null?'—':s.range.toFixed(2)+' m'}　·　横向偏移 ${Math.abs(s.offset).toFixed(2)} m（示意）`:
       s.mode==='bus'?`选中 ${s.cmd}　·　仅驱动虚拟模型`:s.mode==='overview'?'前后四轮驱动　·　中间两轮从动':
-      `${v?'方块':'砂砾'}位置：${s.mode==='grab'?['取样盘','夹取处','工具内','工具内','入料口','斗内'][p]:['斗内','斗内','出料口','接料盘'][p]}`;
+      `${v?'方块':'砂砾'}位置：${s.mode==='grab'?['取样盘',v?'夹取处':'铲口','工具内','工具内','入料口','斗内'][p]:['斗内','斗内','出料口','接料盘'][p]}`;
     updateSketch();return tag;
   }
   return read;

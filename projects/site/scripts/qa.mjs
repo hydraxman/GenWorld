@@ -154,9 +154,23 @@ try {
       await frame.waitForFunction(() => window.__marsDemo?.state.activeId === 'zhurong');
       await frame.click('#knowledgeLink');
       await frame.waitForFunction(()=>window.__sceneReady && window.__courseRenderMode==='3d');
-      await frame.click('[data-mode="chassis"]');
+      assert.ok(await frame.evaluate(()=>{
+        const canvas=document.getElementById('roverCanvas').getBoundingClientRect();
+        return ['chassis','avoid'].every(id=>document.querySelector(`[data-mode="${id}"]`).getBoundingClientRect().bottom<=canvas.top+1);
+      }), 'Both driving trials must be discoverable above the canvas, including on narrow screens');
+      assert.equal(await frame.$eval('[data-mode="chassis"]',el=>el.getAttribute('aria-pressed')),'true');
+      const readWheel=async n=>frame.evaluate(async n=>{
+        const el=document.getElementById('lessonSeek');el.value=n;el.dispatchEvent(new Event('input'));
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const dot=document.querySelector('#pointerLine circle');return [Number(dot.getAttribute('cx')),Number(dot.getAttribute('cy'))];
+      },n);
+      await frame.waitForFunction(()=>getComputedStyle(document.getElementById('pointerLine')).visibility==='visible');
+      const p0=await readWheel(0),p1=await readWheel(14);
+      assert.ok(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])>9,'The front axle must visibly advance in the default road camera');
       await frame.$eval('#lessonSeek',el=>{el.value=40;el.dispatchEvent(new Event('input'))});
       await frame.waitForFunction(()=>document.querySelector('#lessonMeter').textContent.includes('俯仰'));
+      await frame.click('#driveLens');assert.equal(await frame.$eval('#lessonSeek',el=>el.value),'40');
+      await frame.click('#driveLens');
       await frame.click('[data-mode="avoid"]');await frame.click('#switchBlock');
       await frame.waitForFunction(()=>document.querySelector('#lessonExplain').textContent.includes('没有挡块'));
       await frame.click('[data-demo="grab"][data-team="g37"]');

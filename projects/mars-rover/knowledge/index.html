@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#110d0b">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./knowledge.css?workbench=2">
+<link rel="stylesheet" href="./knowledge.css?trials=3">
 <title>清华 iCenter 火星车 · 3D 联动与知识图谱 | GenWorld</title>
 </head>
 <body>
@@ -35,6 +35,17 @@
   <!-- 1. 3D Interactive School Rover Workbench -->
   <section class="workbench" aria-label="清华教学火星车三维联动工作台">
     <div class="stage-card">
+      <div class="trial-launch" role="group" aria-label="播放实车模型动作">
+        <button type="button" class="trial" data-mode="chassis" aria-pressed="false">
+          <svg viewBox="0 0 42 20" aria-hidden="true"><path d="M1 17h8l10-9h9l9 9h4"/><circle cx="23" cy="5" r="3"/></svg>越障爬坡
+        </button>
+        <button type="button" class="trial" data-mode="avoid" aria-pressed="false">
+          <svg viewBox="0 0 42 20" aria-hidden="true"><rect x="17" y="9" width="8" height="8" rx="1"/><path d="M1 14h5c6 0 5-11 13-11h4c8 0 7 11 13 11h5"/></svg>停车绕障
+        </button>
+        <button type="button" class="trial" data-mode="grab" aria-pressed="false">
+          <svg viewBox="0 0 42 20" aria-hidden="true"><path d="m3 17 10-13 9 5m0-2 2 10h14l-5-7"/><circle cx="13" cy="4" r="2"/></svg><span id="grabName">取样装车</span>
+        </button>
+      </div>
       <div id="stage">
         <canvas id="roverCanvas" tabindex="0" aria-label="教学火星车：拖动旋转，滚轮缩放；也可用方向键旋转，点部件查看动作"></canvas>
         <div id="stageStatus" role="status">正在装配教学车…</div>
@@ -64,15 +75,13 @@
         <input id="explodeSlider" type="range" min="0" max="100" value="0" step="1">
         <output id="explodeOut">0%</output>
         <button type="button" class="btn-mini" id="cutaway" aria-pressed="false">透视车厢</button>
+        <button type="button" class="btn-mini" id="driveLens" aria-pressed="false" hidden>跟车近看</button>
       </div>
     </div>
 
     <aside class="link-panel" aria-label="机构原理联动面板">
-      <h2>选择试验</h2>
+      <h2>机构观察</h2>
       <div class="action-grid" id="actionGrid">
-        <button type="button" class="action-btn" data-mode="grab" aria-pressed="false">取样装车</button>
-        <button type="button" class="action-btn" data-mode="chassis" aria-pressed="false">越过矮台</button>
-        <button type="button" class="action-btn" data-mode="avoid" aria-pressed="false">绕开高障</button>
         <button type="button" class="action-btn" data-mode="dump" aria-pressed="false">翻斗卸料</button>
         <button type="button" class="action-btn" data-mode="bus" aria-pressed="false">总线点动</button>
       </div>
@@ -226,6 +235,6 @@
 </main>
 
 <script src="../vendor/three-bundle.js"></script>
-<script type="module" src="./knowledge.js?workbench=2"></script>
+<script type="module" src="./knowledge.js?trials=3"></script>
 </body>
 </html>

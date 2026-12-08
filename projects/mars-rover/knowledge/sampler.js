@@ -1,4 +1,5 @@
 import {smooth,clamp} from './course.js';
+import {makeScoop,gravelLoad} from './gravel-scoop.js';
 
 const pi=Math.PI, L1=.182,L2=.179, S=.104, Z=.18;
 const ease=(a,b,t)=>a+(b-a)*t;
@@ -29,8 +30,8 @@ export function sampler(h,hull,root){
   }
   wire(j1,m.cable,.0026,[[-.024,.003,.012],[-.035,.037,.026],[-.037,.091,.012],[-.034,.137,-.004],[-.027,.163,-.009]]);
   wire(j2,m.cable,.0023,[[-.018,0,.018],[-.034,.018,.037],[-.032,.073,.018],[-.028,.137,.005],[-.024,.161,.008]]);
-  const g9=group(tip,'024 • opposing jaws'),g37=group(tip,'024 • scoop');
-  const tool9=group(g9,'Cube contact',0,-.071,.015),tool37=group(g37,'Granule contact',0,-.068,.031);
+  const g9=group(tip,'024 • opposing jaws'),tool=makeScoop(h,tip),{bucket:g37,seat:tool37}=tool;
+  const tool9=group(g9,'Cube contact',0,-.071,.015);
   box(g9,m.white,.134,.016,.031,0,-.021,-.015);
   box(g9,m.satin,.143,.005,.009,0,-.016,-.024);
   const crank=group(g9,'Gripper crank',0,-.018,.001);box(crank,m.brass,.042,.005,.009);cyl(crank,m.anod,.006,.006,.007);
@@ -58,13 +59,6 @@ export function sampler(h,hull,root){
       push.quaternion.setFromUnitVectors(V(0,0,1),B.sub(A).normalize());
     }
   }
-  for(const s of [-1,1]){
-    plate(g37,m.lemon,shape([[-.020,-.082],[.075,-.082],[.080,-.075],[.029,-.035],[-.008,-.007],[-.023,-.012]]),.004,s*.056,0,0,'x');
-    bolt(g37,s*.059,-.019,-.005,'x',s,.004);
-  }
-  box(g37,m.lemon,.114,.006,.101,0,-.082,.029);
-  box(g37,m.lemon,.113,.067,.006,0,-.050,-.020);
-  plate(g37,m.lemon,shape([[-.057,0],[.057,0],[.055,-.015],[-.055,-.015]]),.0025,0,-.082,.079,'y',.0004);
   const d9=group(deck,'Chute and tipping pocket'),d37=group(deck,'Table and gravel skip');
   for(const [d,top] of [[d9,.139],[d37,.182]]){
     for(const s of [-1,1])for(const z of [-.187,-.065]){
@@ -82,14 +76,15 @@ export function sampler(h,hull,root){
   for(const s of [-1,1]){
     const edge=box(chute,m.lip,.004,.019,.137,s*.068,.010,0);edge.rotation.y=s*.255;
   }
-  const bins={},seats={};
+  const bins={},seats={},cutWalls=[tool.nearCheek];
   for(const [v,d,mat,w] of [['g9',d9,m.white,.178],['g37',d37,m.lemon,.233]]){
     const bin=group(d,'Rear tipping bed',0,v==='g9'?.144:.187,-.205);bins[v]=bin;
     box(bin,mat,w,.006,.131,0,.002,.050);
     if(v==='g37')box(bin,mat,w,.048,.005,0,.026,.114);
     else for(const s of [-1,1])box(bin,mat,.035,.038,.004,s*(w/2-.017),.020,.114);
     for(const s of [-1,1]){
-      plate(bin,mat,shape([[-.016,.005],[.116,.005],[.116,.051],[.093,.052],[-.016,.030]]),.004,s*(w/2),0,0,'x',.001);
+      const wall=plate(bin,mat,shape([[-.016,.005],[.116,.005],[.116,.051],[.093,.052],[-.016,.030]]),.004,s*(w/2),0,0,'x',.001);
+      if(v==='g37'&&s>0)cutWalls.push(wall);
       axle(d,m.satin,.006,.022,s*(w/2+.006),bin.position.y,-.205);
     }
     seats[v]=group(bin,'Stored sample',0,.025,.042);bin.userData.lesson='dump';
@@ -108,18 +103,19 @@ export function sampler(h,hull,root){
   const lens=cyl(camera,m.lens,.007,.008,.011,0,.004,.016);lens.rotation.x=pi/2;
   wire(d9,m.cable,.0024,[[-.143,.164,.014],[-.152,.178,-.002],[-.129,.176,-.022],[-.123,.110,-.015]]);
   const payload=group(root,'Transported sample'),cube=plate(payload,m.cube,shape(chamfer(.030,.030,.0018)),.030,0,0,0,'y',.0007);
-  const gravel=group(payload,'Tracked gravel cluster');
-  for(let i=0;i<11;i++){const a=i*2.399,r=.0053*Math.sqrt(i);const o=mesh(gravel,new T.DodecahedronGeometry(.009+(i%3)*.0015),m.sand,r*Math.cos(a),.002*(i%3),r*Math.sin(a));o.rotation.set(a,.9*a,.42*a)}
+  const gravel=group(payload,'Tracked gravel');
   const receiver=group(root,'Collection tray',0,0,-.41);
   box(receiver,m.gray,.218,.008,.16,0,.004,0);
   for(const s of [-1,1]){box(receiver,m.satin,.004,.026,.16,s*.108,.014,0);box(receiver,m.satin,.216,.026,.004,0,.014,s*.078)}
   const receiverSeat=group(receiver,'Delivered',0,.025,.023), source=group(root,'Sample pad',.024,0,.446);
-  box(source,m.gray,.142,.012,.134,0,.006,0);const resting=group(source,'Source contact',0,.028,0);
+  const pad=box(source,m.gray,.142,.012,.134,0,.006,0),resting=group(source,'Source contact',0,.028,0);
+  const stones=gravelLoad(h,tool,gravel,source,resting,payload,root);
   let variant='g9',toolSeat=tool9,binSeat=seats.g9;
   function setVariant(v){
     variant=v;const first=v==='g9';g9.visible=d9.visible=cube.visible=fore9.visible=first;
     g37.visible=d37.visible=gravel.visible=fore37.visible=!first;toolSeat=first?tool9:tool37;binSeat=seats[v];
     resting.position.y=first?.028:.023;receiverSeat.position.y=first?.024:.019;
+    stones.show(!first);source.position.x=first?.024:0;pad.scale.set(first?1:1.44,1,first?1:1.6);
   }
   function pose(r,y,a,pitch,open){
     const off=toolSeat.position;
@@ -142,28 +138,24 @@ export function sampler(h,hull,root){
     const shown=mode==='grab'||mode==='dump';
     payload.visible=shown&&explosion===0;source.visible=mode==='grab';receiver.visible=mode==='dump';
     const ready=[.224,.022,.100,0,.92];
-    if(mode==='grab'){
+    if(mode==='grab'&&!is9)stones.grab(t,hull,Z,pose,binSeat,keyed,ready);
+    else if(mode==='grab'){
       const point=hull.worldToLocal(resting.getWorldPosition(tmp)),d=Math.hypot(point.x,point.z-Z),az=Math.atan2(point.x,point.z-Z);
-      const liftPitch=is9?0:-.27,releaseR=is9?.218:.274,releaseY=is9?.222:.264,releasePitch=is9?0:.38;
-      const gripRotation=rotation(az,is9?0:-.08).invert(),pourRotation=rotation(pi,releasePitch);
-      const k=keyed([[0,...ready],[.22,d-(is9?0:.029),point.y+(is9?0:.009),az,is9?0:-.16,1],
-        [.32,d,point.y,az,is9?0:-.08,0],[.35,d,point.y,az,is9?0:-.08,0],
-        [.49,.218,.226,az,liftPitch,0],[.72,releaseR,releaseY+.010,pi,liftPitch,0],
-        [.79,releaseR,releaseY,pi,releasePitch,0],[is9?.85:.90,releaseR,releaseY,pi,releasePitch,1],
+      const releaseR=.218,releaseY=.222,gripRotation=rotation(az,0).invert(),pourRotation=rotation(pi,0);
+      const k=keyed([[0,...ready],[.22,d,point.y,az,0,1],[.32,d,point.y,az,0,0],[.35,d,point.y,az,0,0],
+        [.49,.218,.226,az,0,0],[.72,releaseR,releaseY+.010,pi,0,0],
+        [.79,releaseR,releaseY,pi,0,0],[.85,releaseR,releaseY,pi,0,1],
         [.96,.201,.234,pi,.02,.95],[1,.188,.225,pi-.18,.02,.95]],t);
       pose(...k);
       if(t<.32)dock(resting);
       else if(t<=.82){dock(toolSeat);payload.quaternion.copy(rotation(k[2],k[3])).multiply(gripRotation)}
       else {
         pa.set(0,releaseY,Z-releaseR);
-        if(!is9)pa.add(tmp.set(0,0,.094*smooth(.82,.90,t)).applyQuaternion(pourRotation));
         hull.localToWorld(pa);binSeat.getWorldPosition(pc);
-        if(is9){
-          chute.localToWorld(pb.set(0,.020,.034));const u=clamp((t-.82)/.17);
-          if(u<.34)pa.lerp(pb,(u/.34)**2);else pa.copy(pb).lerp(pc,smooth(.34,1,u));
-        }else pa.lerp(pc,clamp((t-.90)/.09)**2);
+        chute.localToWorld(pb.set(0,.020,.034));const u=clamp((t-.82)/.17);
+        if(u<.34)pa.lerp(pb,(u/.34)**2);else pa.copy(pb).lerp(pc,smooth(.34,1,u));
         payload.position.copy(root.worldToLocal(pa));
-        payload.quaternion.copy(pourRotation).multiply(gripRotation).slerp(identity,smooth(is9?.82:.90,.99,t));
+        payload.quaternion.copy(pourRotation).multiply(gripRotation).slerp(identity,smooth(.82,.99,t));
       }
     }else{
       pose(...ready);
@@ -172,7 +164,8 @@ export function sampler(h,hull,root){
       if(mode==='dump'||(mode==='bus'&&cmd==='031')){
         const angle=binAngle*smooth(.06,.43,t)*(1-smooth(.70,1,t));
         bin.rotation.x=-angle;
-        if(t<=.41)dock(binSeat);
+        if(!is9)stones.dump(t,binSeat,receiverSeat);
+        else if(t<=.41)dock(binSeat);
         else{
           pa.copy(binSeat.position);pa.z=ease(pa.z,-.027,smooth(.41,.50,t));bin.localToWorld(pa);
           hull.localToWorld(pb.set(0,is9?.085:.129,-.298));receiverSeat.getWorldPosition(pc);
@@ -187,6 +180,7 @@ export function sampler(h,hull,root){
     pb.set(0,slot.position.y,a.z+Math.sqrt(armLength**2-dy**2));bins.g37.localToWorld(pb);
     lift.quaternion.setFromUnitVectors(V(0,0,1),motor.worldToLocal(pb).normalize());
   }
-  return {arm,deck,joints:[j1,j2,tip],boardCamera:camera,payload,source,receiver,receiverSeat,setVariant,update,
+  function cut(on){for(const wall of cutWalls){wall.material=on?tool.cutMat:m.lemon;wall.castShadow=!on}}
+  return {arm,deck,joints:[j1,j2,tip],edge:tool.edge,firstGrain:stones.firstOut,cut,boardCamera:camera,payload,source,receiver,receiverSeat,setVariant,update,
     get toolSeat(){return toolSeat},get binSeat(){return binSeat}};
 }
