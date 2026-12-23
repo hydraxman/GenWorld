@@ -42,9 +42,9 @@ export const scenes = [
     source: 'scenes/microduck/', number: '07',
   },
   {
-    id: 'mars-lab', title: '从清华，到火星', english: 'AGENTKNIGHT · FROM TSINGHUA TO MARS',
-    category: '一人实验室 × 多智能体', description: '地球的指令还在路上，火星车该拍哪里？跟随一名学生和智能体骑兵团，从第一张设计图走到清华园的模拟发射场。',
-    detail: '十阶段研制 · 自主观测 · 概念发射',
+    id: 'mars-lab', title: '一人清华火星 Agent 造车团', english: 'AGENTKNIGHT · ONE-PERSON MARS LAB',
+    category: 'AgentKnight × 多智能体', description: '一个人指挥 AgentKnight 六支骑兵队，在 100 小时内并行推进设计、电路、制造与数字孪生，把一辆会自主做科研的火星车送到清华园发射场。',
+    detail: 'AgentKnight 骑兵编队 · 十阶段并行 · 自主观测',
     source: 'scenes/mars-lab/', number: '08', standalone: true,
   },
 ];
