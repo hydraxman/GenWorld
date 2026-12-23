@@ -68,6 +68,26 @@ try {
   const selected = process.env.PAGES_SCENE ? scenes.filter(scene => scene.id === process.env.PAGES_SCENE) : scenes;
   assert.ok(selected.length, 'PAGES_SCENE must identify a registered scene');
   for (const scene of selected) {
+    if (scene.id === 'mars-lab') {
+      await page.click('.scene-card.mars-lab');
+      await page.waitForSelector('body.showing #theater[data-shot] #picture');
+      assert.equal(page.url(), new URL(scene.source, base).href);
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('input[type="range"], .view-tools, footer')]
+        .every(element => !element.getClientRects().length)));
+      const first = await page.$eval('#theater', el => el.dataset.shot);
+      await page.screenshot({ path: path.join(screenshots, 'mars-lab.png') });
+      await page.waitForFunction(id => document.getElementById('theater').dataset.shot !== id, { timeout: 10000 }, first);
+      await page.keyboard.press('e');
+      await page.waitForSelector('nav [aria-current="step"]', { visible: true });
+      await page.keyboard.press('e');
+      await page.waitForSelector('body.showing #theater', { visible: true });
+      await page.goBack();
+      await page.waitForSelector('.scene-grid');
+      await page.goto(new URL(`scene.html?scene=${scene.id}`, base).href, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('body.showing #theater[data-shot] #picture');
+      assert.equal(page.url(), new URL(scene.source, base).href);
+      continue;
+    }
     await page.goto(new URL(`scene.html?scene=${scene.id}`, base).href, { waitUntil: 'networkidle0' });
     await page.waitForFunction(() => document.getElementById('preview-status').hidden
       || document.getElementById('preview-status').getAttribute('role') === 'alert');

@@ -42,6 +42,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'models/mer_spirit_opportunity.glb', 'vendor/three-bundle.js',
       'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'].map(file => `scenes/mars-rover/${file}`),
     'scenes/microduck/index.html',
+    'scenes/mars-lab/index.html',
   ].sort();
   assert.equal(publishedCampusChunks.length, 2, 'Only the deferred exporter and shared runtime are separate chunks');
   for (const file of publishedCampusChunks) assert.match(file, /^scenes\/campus\/assets\/chunks\/(?:chunk|GLTFExporter)-[A-Z0-9]{8}\.js$/);
@@ -52,18 +53,25 @@ test('every entry opens a distinct route under the repository subpath', async ()
   const home = await read('index.html');
   const preview = await read('scene.html');
   const base = new URL('https://example.test/GenWorld/');
-  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas', 'mars-rover', 'microduck']);
-  assert.equal(new Set(scenes.map(scene => scene.source)).size, 7);
-  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05', '06', '07']);
+  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas', 'mars-rover', 'microduck', 'mars-lab']);
+  assert.equal(new Set(scenes.map(scene => scene.source)).size, scenes.length);
+  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05', '06', '07', '08']);
   for (const scene of scenes) {
-    assert.ok(home.includes(`href="scene.html?scene=${scene.id}"`));
-    assert.ok(preview.includes(`data-scene="${scene.id}"`));
+    const href = scene.id === 'mars-lab' ? 'scenes/mars-lab/' : `scene.html?scene=${scene.id}`;
+    assert.ok(home.includes(`class="scene-card ${scene.id}" href="${href}"`));
+    assert.ok(preview.includes(`data-scene="${scene.id}" href="${href}"`));
     const route = new URL(scene.source, base);
     assert.ok(route.pathname.startsWith('/GenWorld/scenes/'));
     await access(path.join(output, route.pathname.slice('/GenWorld/'.length), 'index.html'));
   }
   assert.doesNotMatch(home + preview, /scene\.html\?scene=shunde|data-scene="shunde"/);
   assert.match(await read('scenes/campus/index.html'), /id="view-shunde"/);
+});
+
+test('publishes the self-contained Mars lab without modifying its presentation or embedded media', async () => {
+  const original = await readFile(path.resolve(import.meta.dirname, '../../mars-lab/index.html'));
+  const published = await readFile(path.join(output, 'scenes/mars-lab/index.html'));
+  assert.ok(published.equals(original));
 });
 
 test('all local links and scripts in published HTML resolve', async () => {

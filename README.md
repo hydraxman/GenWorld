@@ -15,6 +15,7 @@
 | [庭院建筑](projects/courtyard/) | 建筑查看器与分层构造示意 |
 | [风向印刷所](projects/wind-print/) | p5.js 风场文字、叶片生长与海报导出 |
 | [火星探测展区](projects/mars-rover/) | 实拍参照的祝融号、NASA 火星车巡航与拆解，以及可改变发射相位的地火霍曼转移实验 |
+| [从清华，到火星](projects/mars-lab/) | AgentKnight 一人实验室的火星车研制推演，[独立打开](https://hydraxman.github.io/GenWorld/scenes/mars-lab/)后自动播放 |
 | [Logo 视觉研究](projects/kaiwu-logo/README.md) | 徽章、粒子、光照与校园镜头实验 |
 | [清华园导览](projects/tsinghua-tour/README.md) | 地图、景点与旁白组成的视频制作工具 |
 | [盘锦地图导览](projects/panjin-map-tour/README.md) | 道路锚点、路线与确定性镜头 |

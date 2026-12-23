@@ -12,6 +12,7 @@ on:
       - projects/tsinghua-campus/**
       - projects/wind-print/**
       - projects/mars-rover/**
+      - projects/mars-lab/**
       - projects/microduck/**
       - shared/**
       - package.json

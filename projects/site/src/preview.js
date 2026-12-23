@@ -6,6 +6,8 @@ if (!scene) {
   document.title = '未找到场景 · GenWorld';
   status.setAttribute('role', 'alert');
   status.textContent = '未找到这个场景。请使用上方导航选择场景，或返回首页。';
+} else if (scene.standalone) {
+  location.replace(scene.source);
 } else {
   document.title = `${scene.title} · GenWorld`;
   document.querySelector(`[data-scene="${scene.id}"]`).setAttribute('aria-current', 'page');

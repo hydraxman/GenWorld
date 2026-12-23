@@ -11,6 +11,8 @@ const repository = path.resolve(site, '..', '..');
 export const output = path.join(repository, 'output', 'pages');
 export let publishedCampusChunks = [];
 
+const sceneHref = scene => scene.standalone ? scene.source : `scene.html?scene=${scene.id}`;
+
 async function copy(source, destination) {
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(source, destination);
@@ -20,14 +22,14 @@ export async function buildSite() {
   await verifyPackedQingming();
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  const cards = scenes.map(scene => `<a class="scene-card ${scene.id}" href="scene.html?scene=${scene.id}">
+  const cards = scenes.map(scene => `<a class="scene-card ${scene.id}" href="${sceneHref(scene)}">
     <div class="card-art" data-number="${scene.number}" aria-hidden="true"><div class="mini-model"></div></div>
     <div class="card-copy"><span class="card-category">${scene.category}</span>
     <div class="card-heading"><h3>${scene.title}</h3><span aria-hidden="true">↗</span></div>
     <span class="card-english">${scene.english}</span><p class="card-description">${scene.description}</p>
     <span class="card-detail">${scene.detail}</span></div></a>`).join('\n');
   const links = scenes.map(scene =>
-    `<a data-scene="${scene.id}" href="scene.html?scene=${scene.id}">${scene.title}</a>`).join('');
+    `<a data-scene="${scene.id}" href="${sceneHref(scene)}">${scene.title}</a>`).join('');
   for (const file of ['index.html', 'scene.html']) {
     const html = (await readFile(path.join(site, file), 'utf8'))
       .replace('<!-- SCENE_CARDS -->', cards).replace('<!-- SCENE_LINKS -->', links)
@@ -64,6 +66,7 @@ export async function buildSite() {
     ['projects/mars-rover/vendor/draco/draco_wasm_wrapper.js', 'scenes/mars-rover/vendor/draco/draco_wasm_wrapper.js'],
     ['projects/mars-rover/vendor/draco/draco_decoder.wasm', 'scenes/mars-rover/vendor/draco/draco_decoder.wasm'],
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
+    ['projects/mars-lab/index.html', 'scenes/mars-lab/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
   for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
     'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',

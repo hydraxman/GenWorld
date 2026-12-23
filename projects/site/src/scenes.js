@@ -41,4 +41,10 @@ export const scenes = [
     detail: '15自由度双足 · 马达剖面 · 电路线束联动',
     source: 'scenes/microduck/', number: '07',
   },
+  {
+    id: 'mars-lab', title: '从清华，到火星', english: 'AGENTKNIGHT · FROM TSINGHUA TO MARS',
+    category: '一人实验室 × 多智能体', description: '地球的指令还在路上，火星车该拍哪里？跟随一名学生和智能体骑兵团，从第一张设计图走到清华园的模拟发射场。',
+    detail: '十阶段研制 · 自主观测 · 概念发射',
+    source: 'scenes/mars-lab/', number: '08', standalone: true,
+  },
 ];

@@ -1,6 +1,7 @@
 # Preserve upstream vendor bundles and downloaded license evidence byte-for-byte.
 **/gsap.min.js -whitespace
 **/maple-license-evidence.html -whitespace
+projects/mars-lab/index.html text eol=lf -whitespace
 
 # Keep byte-hashed regression inputs consistent across checkouts.
 projects/courtyard/src/*.js text eol=lf
