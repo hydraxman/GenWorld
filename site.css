@@ -26,6 +26,10 @@
 .mars-lab .mini-model:before,.mars-lab .mini-model:after{content:"";position:absolute;border-radius:50%}
 .mars-lab .mini-model:before{width:33px;height:33px;left:-14px;top:24px;background:radial-gradient(circle at 65% 30%,#96ccbf,#437d82 58%,#304f57 75%)}
 .mars-lab .mini-model:after{width:88px;height:88px;right:-21px;top:17px;background:radial-gradient(circle at 26% 24%,#f9ab70a6,#d35732a6 50%,#713326e6 73%),url("scenes/mars-rover/transfer/space/maps/mars.webp") center/cover;box-shadow:5px 12px 18px #6c452526}
+.quant-analysis .card-art{background:linear-gradient(155deg,#edeae2,#e4e0ec)}
+.quant-analysis .mini-model{width:146px;height:96px;border:1px solid #c9c3d4;border-radius:6px;transform:none;background:linear-gradient(90deg,transparent 0 18%,#66087424 18% 30%,transparent 30% 34%,#235c4534 34% 46%,transparent 46% 50%,#66087454 50% 62%,transparent 62% 66%,#235c4534 66% 78%,transparent 78%),linear-gradient(0deg,#fcfcf8,#f5f3fa);box-shadow:0 10px 22px #43325216}
+.quant-analysis .mini-model:before{content:"";position:absolute;inset:18px 14px 20px;border-bottom:1.5px solid #5c6a63;border-left:1.5px solid #5c6a63}
+.quant-analysis .mini-model:after{content:"";position:absolute;left:22px;right:18px;top:24px;height:42px;border-top:2.2px solid #660874;border-radius:55% 45% 0 0;transform:rotate(-8deg)}
 .edition-pair{display:grid;min-width:0;transition:transform .2s}.edition-pair>a{grid-area:1/1}.edition-pair .scene-card:hover{transform:none}
 .edition-pair:hover{transform:translateY(-4px)}.edition-pair:hover .scene-card{border-color:#98af97}
 .edition-pair .card-heading h3{font-size:18px;letter-spacing:-.018em;word-break:keep-all;text-wrap:balance}
