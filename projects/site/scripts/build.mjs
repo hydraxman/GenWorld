@@ -83,6 +83,18 @@ export async function buildSite() {
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
     ['projects/mars-lab/index.html', 'scenes/mars-lab/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
+  for (const file of [
+    'index.html', 'styles.css', 'README.md',
+    ...['app', 'charts', 'content', 'solvers'].map(name => `src/${name}.js`),
+    'data/quant-data.json',
+    ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
+      'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),
+    ...['opt_fig1_1_prod', 'opt_fig1_2_lp', 'opt_fig2_1c_lp', 'opt_fig2_2_auto',
+      'opt_fig4_1_net', 'opt_fig4_2_flow', 'opt_fig5_1_5_2', 'opt_fig6_1_6_2d',
+      'rep_fig1_framework', 'rep_fig2_stats', 'rep_fig3_opt_network', 'rep_fig4_sensitivity',
+      'stat_fig2_1_hist', 'stat_fig2_2_box', 'stat_fig2_2_qq', 'stat_fig3_1_3_3',
+      'stat_fig4_1_reg', 'stat_fig4_2_diag', 'stat_fig5_1_tire', 'stat_fig5_2_supermarket'].map(name => `assets/figures/${name}.webp`),
+  ]) await copy(path.join(repository, 'projects', 'quant-analysis', file), path.join(output, 'scenes', 'quant-analysis', file));
   await buildMarsLab(path.join(output, 'scenes', 'mars-lab', 'v2'), publishedRuntime);
   for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
     'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',

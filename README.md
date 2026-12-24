@@ -16,6 +16,7 @@
 | [风向印刷所](projects/wind-print/) | p5.js 风场文字、叶片生长与海报导出 |
 | [火星探测展区](projects/mars-rover/) | 实拍参照的祝融号、NASA 火星车巡航与拆解，以及可改变发射相位的地火霍曼转移实验 |
 | [一人清华火星 Agent 造车团](projects/mars-lab/) | 多智能体研制推演：[V1 原版](https://hydraxman.github.io/GenWorld/scenes/mars-lab/) · [V2 清晨接力](https://hydraxman.github.io/GenWorld/scenes/mars-lab/v2/) · [从定时任务开始看](https://hydraxman.github.io/GenWorld/scenes/mars-lab/v2/#morning) |
+| [定量分析交互实验室](projects/quant-analysis/README.md) | 清华 MEM《工程管理中的定量分析方法》21 题精解、区域物流枢纽 MILP 选址沙盒、源码与开源原数据 |
 | [Logo 视觉研究](projects/kaiwu-logo/README.md) | 徽章、粒子、光照与校园镜头实验 |
 | [清华园导览](projects/tsinghua-tour/README.md) | 地图、景点与旁白组成的视频制作工具 |
 | [盘锦地图导览](projects/panjin-map-tour/README.md) | 道路锚点、路线与确定性镜头 |

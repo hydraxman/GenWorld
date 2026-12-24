@@ -44,6 +44,17 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'].map(file => `scenes/mars-rover/${file}`),
     'scenes/microduck/index.html',
     'scenes/mars-lab/index.html', 'scenes/mars-lab/v2/index.html',
+    ...['index.html', 'styles.css', 'README.md',
+      ...['app', 'charts', 'content', 'solvers'].map(name => `src/${name}.js`),
+      'data/quant-data.json',
+      ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
+        'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),
+      ...['opt_fig1_1_prod', 'opt_fig1_2_lp', 'opt_fig2_1c_lp', 'opt_fig2_2_auto',
+        'opt_fig4_1_net', 'opt_fig4_2_flow', 'opt_fig5_1_5_2', 'opt_fig6_1_6_2d',
+        'rep_fig1_framework', 'rep_fig2_stats', 'rep_fig3_opt_network', 'rep_fig4_sensitivity',
+        'stat_fig2_1_hist', 'stat_fig2_2_box', 'stat_fig2_2_qq', 'stat_fig3_1_3_3',
+        'stat_fig4_1_reg', 'stat_fig4_2_diag', 'stat_fig5_1_tire', 'stat_fig5_2_supermarket'].map(name => `assets/figures/${name}.webp`),
+    ].map(file => `scenes/quant-analysis/${file}`),
   ].sort();
   assert.equal(publishedCampusChunks.length, 2, 'Only the deferred exporter and shared runtime are separate chunks');
   for (const file of publishedCampusChunks) assert.match(file, /^scenes\/campus\/assets\/chunks\/(?:chunk|GLTFExporter)-[A-Z0-9]{8}\.js$/);
@@ -54,11 +65,11 @@ test('every entry opens a distinct route under the repository subpath', async ()
   const home = await read('index.html');
   const preview = await read('scene.html');
   const base = new URL('https://example.test/GenWorld/');
-  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas', 'mars-rover', 'microduck', 'mars-lab']);
+  assert.deepEqual(scenes.map(scene => scene.id), ['knowledge', 'campus', 'courtyard', 'wind-print', 'knowledge-atlas', 'mars-rover', 'microduck', 'mars-lab', 'quant-analysis']);
   assert.equal(new Set(scenes.map(scene => scene.source)).size, scenes.length);
-  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05', '06', '07', '08']);
+  assert.deepEqual(scenes.map(scene => scene.number), ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
   for (const scene of scenes) {
-    const href = scene.id === 'mars-lab' ? 'scenes/mars-lab/' : `scene.html?scene=${scene.id}`;
+    const href = scene.standalone ? scene.source : `scene.html?scene=${scene.id}`;
     assert.ok(home.includes(`class="scene-card ${scene.id}" href="${href}"`));
     assert.ok(preview.includes(`data-scene="${scene.id}" href="${href}"`));
     const route = new URL(scene.source, base);
@@ -101,7 +112,8 @@ test('all local links and scripts in published HTML resolve', async () => {
     'scenes/campus/index.html', 'scenes/courtyard/index.html', 'scenes/wind-print/index.html',
     'scenes/knowledge-atlas/index.html', 'scenes/knowledge-atlas/knowledge-prototype.html',
     'scenes/knowledge-atlas/sources.html', 'scenes/mars-rover/index.html', 'scenes/mars-rover/transfer/index.html',
-    'scenes/mars-rover/transfer/space/index.html', 'scenes/mars-rover/knowledge/index.html']) {
+    'scenes/mars-rover/transfer/space/index.html', 'scenes/mars-rover/knowledge/index.html',
+    'scenes/quant-analysis/index.html']) {
     const base = new URL(file, 'https://example.test/GenWorld/');
     for (const [, link] of (await read(file)).matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(link, base);

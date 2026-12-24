@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <meta name="description" content="清华大学 MEM《工程管理中的定量分析方法》2026 Fall 全流程开源交互实验室：涵盖 10 道运筹优化题、11 道统计分析题、区域智能物流枢纽选址报告沙盒、Python 源码与原始数据集。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <title>定量分析交互实验室 · GenWorld</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-home" href="../../" aria-label="返回 GenWorld 首页">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span>GENWORLD</span>
+        </a>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">定量分析交互实验室</span>
+      </div>
+      <nav class="section-nav" aria-label="本页章节导航">
+        <a href="#overview" aria-current="location">全景拆解</a>
+        <a href="#report">课程报告沙盒</a>
+        <a href="#optimization">运筹优化 (10题)</a>
+        <a href="#statistics">统计分析 (11题)</a>
+        <a href="#code">源码解析</a>
+        <a href="#data">开源原数据</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Scope Ledger -->
+    <section class="hero" id="overview">
+      <div>
+        <h1>用统计看见规律，<br>用运筹<em>落定决策。</em></h1>
+        <p class="lead">
+          这是清华大学 MEM《工程管理中的定量分析方法》（2026 Fall）作业与课程报告的全流程开源交互空间。页面打通了从真实宏观数据采集、正态与方差检验、最小二乘预测，到线性规划、最大流最小割与混合整数设施选址的完整定量分析链路——每一组数字均可在线重算、验证并导出。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#report">
+            进入物流枢纽选址沙盒
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn" href="#optimization">浏览全部 21 题精解</a>
+          <a class="btn" href="#data">下载 CSV / JSON 原数据</a>
+        </div>
+        <div class="disclosure-note">
+          <strong>公开与脱敏边界：</strong>本站按 MIT 许可公开全部原创分析代码、结构化原始数据集、前端求解引擎、自制高清图表与课程报告全文解析；按开源规范隐藏个人真名、学号及授课教师信息，且不直接分发课程原版试题 PDF。
+        </div>
+      </div>
+
+      <aside class="scope-ledger" aria-label="本空间内容清单">
+        <p class="ledger-title">全链路透明档案</p>
+        <dl>
+          <div class="ledger-row">
+            <dt>综合课程报告</dt>
+            <dd>基于 2023 年 10 省市统计数据，打通「描述统计 → 方差分析 → 回归需求预测 → 5 枢纽 CFLP 混合整数规划」闭环，支持实时情景推演。</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>运筹优化 10 题</dt>
+            <dd>第 1–5 章全覆盖：生产排产 LP、影子价格、最短路/最小生成树、6 步最大流与唯一最小割、消防站覆盖、污水厂选址与对偶间隙。</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>统计分析 11 题</dt>
+            <dd>第 1–5 章全覆盖：频数分布、10 城市湿度 Q-Q 检验、排队方差对比、右侧 Z 检验、OLS 置信/预测带、VIF 与双因素交互 ANOVA。</dd>
+          </div>
+          <div class="ledger-row">
+            <dt>可复现校验</dt>
+            <dd>前端零依赖 ES Module 求解器与 Python SciPy（HiGHS）结果经自动化单元测试双重核验，全站离线可用，不依赖任何第三方 CDN。</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <!-- Knowledge Pathway Overview -->
+    <section class="band" aria-labelledby="pathway-heading">
+      <div class="section-head">
+        <h2 id="pathway-heading">课程知识拆解与问题全图谱</h2>
+        <p>整个课程围绕“从不确定数据中提取统计规律”与“在刚性约束下寻找数学最优解”两大主干展开。点击任意知识模块，即可直达对应的交互实验与练习题解析。</p>
+      </div>
+      <div class="pathway-grid" id="pathway-grid"></div>
+    </section>
+
+    <!-- Section 02: Interactive Course Report -->
+    <section class="band" id="report" aria-labelledby="report-heading">
+      <div class="section-head">
+        <h2 id="report-heading">课程报告交互专刊：省市消费潜力与区域智能物流枢纽选址优化</h2>
+        <p>基于国家统计局 2023 年 10 个重点省市（北京、上海、天津、江苏、浙江、广东、福建、湖北、重庆、内蒙古）的真实 GDP、人均 GDP 与居民人均可支配收入，先以统计推断确认区域消费梯度与回归预测规律，再构建 5 候选枢纽 × 10 省市带容量与服务半径约束的混合整数线性规划（CFLP-MILP）求解最优干线网络。</p>
+      </div>
+
+      <div class="workbench" id="cflp-workbench">
+        <div class="workbench-head">
+          <div>
+            <h3>实时 CFLP 混合整数选址与干线流向沙盒</h3>
+            <p class="workbench-sub">前端枚举全部 31 种枢纽组合并精确求解最小费用流，与 Python SciPy HiGHS 全局最优解完全一致。</p>
+          </div>
+          <div class="preset-row" role="group" aria-label="快捷情景">
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.0,1500">基准情景 (100%)</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.15,1500">中期跃迁 (+15%)</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.30,1500">远期扩容 (+30%)</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.0,1100">严苛次日达 (1100 km)</button>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <label class="control-group">
+            <span class="control-label">
+              <span>区域需求增长系数</span>
+              <span class="slider-readout" id="cflp-scale-val">100%（基准 2,047.3 万吨/年）</span>
+            </span>
+            <input id="cflp-scale" type="range" min="0.80" max="1.40" step="0.05" value="1.00">
+          </label>
+          <label class="control-group">
+            <span class="control-label">
+              <span>最大干线服务半径 Rₘₐₓ</span>
+              <span class="slider-readout" id="cflp-radius-val">1,500 km</span>
+            </span>
+            <input id="cflp-radius" type="range" min="900" max="1800" step="100" value="1500">
+          </label>
+        </div>
+
+        <div class="readout-strip" id="cflp-readout"></div>
+
+        <div class="workbench-grid">
+          <div>
+            <div id="cflp-map"></div>
+            <div class="insight-box" id="cflp-insight"></div>
+          </div>
+          <div>
+            <h4 style="margin:0 0 8px;font-size:14.5px">5 座候选枢纽产能利用率与选址决策</h4>
+            <div class="hub-bars" id="cflp-bars"></div>
+            <div class="formula-block" style="margin-top:18px">min  Z = ∑ Fᵢ yᵢ + ∑∑ (hᵢ + 0.045·dᵢⱼ) xᵢⱼ
+s.t. ∑ᵢ xᵢⱼ = Dⱼ               （10 省市需求全满足）
+     ∑ⱼ xᵢⱼ ≤ Uᵢ yᵢ            （产能与选址逻辑耦合）
+     xᵢⱼ = 0, ∀ dᵢⱼ > Rₘₐₓ     （干线时效半径约束）
+     yᵢ ∈ {0, 1},  xᵢⱼ ≥ 0     （混合整数决策变量）</div>
+          </div>
+        </div>
+      </div>
+
+      <h3>报告核心论证与关键统计/优化证据</h3>
+      <p class="prose">
+        <strong>统计层发现（第 2 章）：</strong>10 省市人均可支配收入在 5% 显著性水平下服从正态分布（Shapiro-Wilk W = 0.8700, p = 0.1000）；按直辖市（均值 72,619 元）、东部沿海（52,814 元）与中西部枢纽（36,957 元）做单因素方差分析得 F = 7.6113（p = 0.0175 < 0.05），证实存在显著梯度分化；人均 GDP 对人均可支配收入的一元回归解释力高达 R² = 85.86%（斜率 0.4321, p = 1.16×10⁻⁴），为需求外推提供坚实依据。
+      </p>
+      <p class="prose">
+        <strong>优化层发现（第 3 章）：</strong>基准情景下 LP 松弛下界为 6.765 亿元（所有选址变量均为小数），与精确 MILP 全局最优解 7.958 亿元之间存在 <strong>15.00% 整性间隙</strong>，直接证明设施选址不可对松弛解简单取整。一期投建北京、上海、广州、武汉 4 座枢纽即可 100% 覆盖 10 省市（上海达到 100% 瓶颈满载）；当总需求增至 +15%（2,354.4 万吨/年）时，模型自动增开重庆第 5 枢纽，使全网加权平均干线运距由 244.8 km 骤降至 214.0 km（缩短 12.6%），形成可落地的“两阶段分步建网”工程策略。
+      </p>
+
+      <div class="table-wrap" id="report-table-wrap"></div>
+
+      <div class="report-figs">
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig1_framework.webp" data-cap="图 1-1  “统计预测 + 运筹优化”闭环工程管理决策框架示意图">
+          <img src="assets/figures/rep_fig1_framework.webp" alt="统计预测与运筹优化闭环框架示意图" loading="lazy">
+          <figcaption>图 1-1  报告总体研究框架：从数据采集与统计推断到 CFLP 运筹决策闭环（点击放大）</figcaption>
+        </figure>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig2_stats.webp" data-cap="图 2-1  正态 Q-Q 检验、三区划方差分析与 10 省市年物流需求规模分布">
+          <img src="assets/figures/rep_fig2_stats.webp" alt="报告统计分析三联图" loading="lazy">
+          <figcaption>图 2-1  10 省市正态 Q-Q 检验、三区划单因素 ANOVA 与物流需求排序（点击放大）</figcaption>
+        </figure>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig3_opt_network.webp" data-cap="图 3-1  基准情景最优 4 枢纽干线流向与 5 候选枢纽产能利用率">
+          <img src="assets/figures/rep_fig3_opt_network.webp" alt="基准情景枢纽网络与产能利用率图" loading="lazy">
+          <figcaption>图 3-1  基准情景（Rₘₐₓ=1500 km）最优枢纽选址流向与产能负荷均衡（点击放大）</figcaption>
+        </figure>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig4_sensitivity.webp" data-cap="图 3-2  需求增长 × 服务半径 12 情景灵敏度曲线与枢纽组合演进">
+          <img src="assets/figures/rep_fig4_sensitivity.webp" alt="12 情景灵敏度曲线与成本构成" loading="lazy">
+          <figcaption>图 3-2  12 组需求增长 × 服务半径灵敏度分析与重庆第 5 枢纽跃迁节点（点击放大）</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Section 03: Optimization Lab -->
+    <section class="band" id="optimization" aria-labelledby="opt-heading">
+      <div class="section-head">
+        <h2 id="opt-heading">运筹优化交互实验室（第 1—5 章 · 10 道大题全解）</h2>
+        <p>把单纯形灵敏度、可行域等利润线、网络最大流增广路与 0-1 集合覆盖做成可亲手操作的交互模型，下方按章节完整呈现全部 10 题的数学模型、精确解与高清图表。</p>
+      </div>
+
+      <div class="workbench">
+        <div class="tab-bar" role="tablist" aria-label="运筹优化交互实验切换">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-opt-tab="o1">实验 O1 · 二维可行域与等利润线 (1.2 / 2.1c)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-opt-tab="o2">实验 O2 · 东南汽车灵敏度阈值 (2.2)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-opt-tab="o3">实验 O3 · 最大流 6 步增广与最小割 (4.2)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-opt-tab="o4">实验 O4 · 消防站点击选址覆盖 (5.1)</button>
+        </div>
+
+        <!-- O1: 2D LP -->
+        <div data-opt-panel="o1">
+          <div class="control-bar">
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" id="o1-mode-12" aria-pressed="true">题 1.2（甲乙产品，z* = 850）</button>
+              <button type="button" class="btn btn-sm" id="o1-mode-21c" aria-pressed="false">题 2.1(c)（冗余约束，z* = 15）</button>
+            </div>
+            <label class="control-group">
+              <span class="control-label">
+                <span>平移等利润线目标值 z</span>
+                <span class="slider-readout" id="o1-z-val">850</span>
+              </span>
+              <input id="o1-z-slider" type="range" min="200" max="900" step="10" value="850">
+            </label>
+          </div>
+          <div class="workbench-grid">
+            <div id="o1-svg"></div>
+            <div id="o1-desc"></div>
+          </div>
+        </div>
+
+        <!-- O2: Auto LP sensitivity -->
+        <div data-opt-panel="o2" hidden>
+          <div class="control-bar">
+            <label class="control-group">
+              <span class="control-label">
+                <span>调整零部件 C 的单位利润 c₃（原题 30 元/件，盈亏阈值 90 元/件）</span>
+                <span class="slider-readout" id="o2-c3-val">30 元/件</span>
+              </span>
+              <input id="o2-c3-slider" type="range" min="20" max="130" step="2" value="30">
+            </label>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" data-o2-c3="30">原题 30 元</button>
+              <button type="button" class="btn btn-sm" data-o2-c3="90">临界点 90 元</button>
+              <button type="button" class="btn btn-sm" data-o2-c3="110">超阈值 110 元</button>
+            </div>
+          </div>
+          <div class="readout-strip" id="o2-readout"></div>
+          <div class="insight-box" id="o2-insight"></div>
+        </div>
+
+        <!-- O3: Max Flow Stepper -->
+        <div data-opt-panel="o3" hidden>
+          <div class="control-bar">
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" id="o3-prev">← 上一步</button>
+              <button type="button" class="btn btn-sm btn-primary" id="o3-next">下一步增广 →</button>
+              <button type="button" class="btn btn-sm" id="o3-reset">重置初始流 (v=10)</button>
+              <button type="button" class="btn btn-sm" id="o3-final">直达最大流与最小割 (v*=25)</button>
+            </div>
+            <span class="slider-readout" id="o3-step-label">第 0 / 6 步 · 初始可行流 v = 10</span>
+          </div>
+          <div class="workbench-grid">
+            <div id="o3-svg"></div>
+            <div id="o3-log"></div>
+          </div>
+        </div>
+
+        <!-- O4: Fire Station Set Covering -->
+        <div data-opt-panel="o4" hidden>
+          <p class="prose" style="margin-bottom:8px">点击下方 6 个行政区自由修建/拆除消防站，实时检验是否满足全城 15 分钟行车覆盖要求，并与 3 组全局最优解对比响应时间：</p>
+          <div class="preset-row" style="margin-bottom:12px">
+            <button type="button" class="btn btn-sm" data-fire-preset="3,4">推荐最优 {4区, 5区}</button>
+            <button type="button" class="btn btn-sm" data-fire-preset="1,2">最优方案 {2区, 3区}</button>
+            <button type="button" class="btn btn-sm" data-fire-preset="0,5">最优方案 {1区, 6区}</button>
+            <button type="button" class="btn btn-sm" data-fire-preset="">清空重置</button>
+          </div>
+          <div class="district-grid" id="o4-districts"></div>
+          <div class="readout-strip" id="o4-readout"></div>
+        </div>
+      </div>
+
+      <h3>优化作业全部 10 道大题精解目录</h3>
+      <div class="filter-bar" id="opt-filters" role="group" aria-label="按章筛选优化题"></div>
+      <div class="problem-list" id="opt-problems"></div>
+    </section>
+
+    <!-- Section 04: Statistics Lab -->
+    <section class="band" id="statistics" aria-labelledby="stat-heading">
+      <div class="section-head">
+        <h2 id="stat-heading">统计分析交互实验室（第 1—5 章 · 11 道大题全解）</h2>
+        <p>实时探索频数分组、右侧显著性检验拒绝域、最小二乘回归置信/预测区间带以及双因素方差分析交互效应；下方按章节完整列出 11 题的统计推断细节与 300 DPI 静态图表。</p>
+      </div>
+
+      <div class="workbench">
+        <div class="tab-bar" role="tablist" aria-label="统计分析交互实验切换">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-stat-tab="s1">实验 S1 · 动态组距直方图 (2.1)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-stat-tab="s2">实验 S2 · 右侧 Z 检验与 α 滑块 (3.3)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-stat-tab="s3">实验 S3 · 回归 CI/PI 预测器 (4.1)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-stat-tab="s4">实验 S4 · 超市双因素交互探查 (5.2)</button>
+        </div>
+
+        <!-- S1: Histogram -->
+        <div data-stat-panel="s1">
+          <div class="control-bar">
+            <div class="preset-row" role="group" aria-label="选择组距">
+              <button type="button" class="btn btn-sm" data-s1-w="2" aria-pressed="false">组距 d = 2 g</button>
+              <button type="button" class="btn btn-sm" data-s1-w="3" aria-pressed="true">组距 d = 3 g（推荐 7 组）</button>
+              <button type="button" class="btn btn-sm" data-s1-w="4" aria-pressed="false">组距 d = 4 g</button>
+              <button type="button" class="btn btn-sm" data-s1-w="5" aria-pressed="false">组距 d = 5 g</button>
+            </div>
+          </div>
+          <div class="workbench-grid">
+            <div id="s1-svg"></div>
+            <div class="table-wrap" id="s1-table" style="margin:0"></div>
+          </div>
+        </div>
+
+        <!-- S2: Z-test -->
+        <div data-stat-panel="s2" hidden>
+          <div class="control-bar">
+            <label class="control-group">
+              <span class="control-label">
+                <span>显著性水平 α（原题 α = 0.05，单侧 p = 0.00164）</span>
+                <span class="slider-readout" id="s2-alpha-val">α = 0.050</span>
+              </span>
+              <input id="s2-alpha-slider" type="range" min="0.001" max="0.100" step="0.001" value="0.050">
+            </label>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" data-s2-a="0.05">α = 0.05</button>
+              <button type="button" class="btn btn-sm" data-s2-a="0.01">α = 0.01</button>
+              <button type="button" class="btn btn-sm" data-s2-a="0.001">α = 0.001 (反转验证)</button>
+            </div>
+          </div>
+          <div class="workbench-grid">
+            <div id="s2-svg"></div>
+            <div>
+              <div class="readout-strip" id="s2-readout" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+              <div class="insight-box" id="s2-insight"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S3: OLS predictor -->
+        <div data-stat-panel="s3" hidden>
+          <div class="control-bar">
+            <label class="control-group">
+              <span class="control-label">
+                <span>待预测地区人均 GDP x₀（原题要求 x₀ = 80,000 元）</span>
+                <span class="slider-readout" id="s3-x0-val">80,000 元</span>
+              </span>
+              <input id="s3-x0-slider" type="range" min="65000" max="215000" step="5000" value="80000">
+            </label>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" data-s3-x="80000">原题 80,000 元 (外推)</button>
+              <button type="button" class="btn btn-sm" data-s3-x="130000">样本中心 130,000 元</button>
+              <button type="button" class="btn btn-sm" data-s3-x="190000">高值端 190,000 元</button>
+            </div>
+          </div>
+          <div class="workbench-grid">
+            <div id="s3-svg"></div>
+            <div>
+              <div class="readout-strip" id="s3-readout" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+              <div class="insight-box" id="s3-insight"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- S4: Supermarket Two-Way ANOVA -->
+        <div data-stat-panel="s4" hidden>
+          <div class="control-bar">
+            <div class="preset-row" role="group" aria-label="高亮超市位置">
+              <button type="button" class="btn btn-sm" data-s4-loc="-1" aria-pressed="true">全部对比 (3 位置)</button>
+              <button type="button" class="btn btn-sm" data-s4-loc="0" aria-pressed="false">市内居民小区</button>
+              <button type="button" class="btn btn-sm" data-s4-loc="1" aria-pressed="false">写字楼</button>
+              <button type="button" class="btn btn-sm" data-s4-loc="2" aria-pressed="false">郊区</button>
+            </div>
+          </div>
+          <div class="workbench-grid">
+            <div id="s4-svg"></div>
+            <div class="table-wrap" id="s4-table" style="margin:0"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>统计作业全部 11 道大题精解目录</h3>
+      <div class="filter-bar" id="stat-filters" role="group" aria-label="按章筛选统计题"></div>
+      <div class="problem-list" id="stat-problems"></div>
+    </section>
+
+    <!-- Section 05: Source Code Inspector -->
+    <section class="band" id="code" aria-labelledby="code-heading">
+      <div class="section-head">
+        <h2 id="code-heading">源代码解析与可复现管线</h2>
+        <p>所有作业与报告的精确解、检验统计量及高清图表均由以下三份 Python 脚本一次性复现生成（基于 NumPy / SciPy HiGHS / Pandas / Matplotlib），前端 JS 求解器与其保持逐项数值一致。</p>
+      </div>
+      <div class="tab-bar" id="code-tabs" role="tablist" aria-label="选择开源 Python 源码文件"></div>
+      <div id="code-summary"></div>
+      <div class="code-shell">
+        <div class="code-toolbar">
+          <span class="code-meta" id="code-filename">solve_and_chart_report.py</span>
+          <button type="button" class="btn btn-sm" id="copy-code-btn">复制源码</button>
+        </div>
+        <pre class="code-pre"><code id="code-viewer">正在加载源代码…</code></pre>
+      </div>
+    </section>
+
+    <!-- Section 06: Open Raw Data Center -->
+    <section class="band" id="data" aria-labelledby="data-heading">
+      <div class="section-head">
+        <h2 id="data-heading">开源原始数据中心</h2>
+        <p>提供全部 7 份结构化原始数据表的在线检索预览，以及 UTF-8 CSV 和完整归档 JSON（<code>quant-data.json</code>）的一键下载，方便独立复现或二次教学实验。</p>
+      </div>
+      <div class="tab-bar" id="data-tabs" role="tablist" aria-label="选择原始数据集"></div>
+      <div class="data-toolbar">
+        <div>
+          <strong id="data-title" style="font-size:15px"></strong>
+          <div id="data-source" style="font-size:12.5px;color:var(--muted);margin-top:2px"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <input type="search" id="data-search" class="search-input" placeholder="过滤表格关键字…" aria-label="过滤原始数据表格">
+          <a id="download-csv" class="btn btn-sm" download>下载当前 CSV</a>
+          <a href="data/quant-data.json" class="btn btn-sm btn-primary" download>下载完整 JSON</a>
+        </div>
+      </div>
+      <div class="table-wrap" id="data-table-wrap"></div>
+
+      <h3>主要参考书目与数据来源</h3>
+      <ol class="ref-list" id="ref-list"></ol>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <div>
+      <strong>定量分析交互实验室</strong> · 清华大学 MEM 课程开源学习归档（2026 Fall）<br>
+      原创交互代码、前端求解器与结构化数据采用 <a href="../../LICENSE">MIT License</a>；不重新授权第三方教材与统计年鉴原件。
+    </div>
+    <div>
+      <a href="../../">返回 GenWorld 首页</a> · <a href="../../credits.html">来源与许可说明</a>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="fig-lightbox" aria-label="高清图表预览">
+    <div class="lightbox-head">
+      <span id="lightbox-cap"></span>
+      <button type="button" class="btn btn-sm" id="lightbox-close">关闭 (Esc)</button>
+    </div>
+    <img id="lightbox-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="高清图表预览">
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -103,6 +103,28 @@ try {
       await checkMorning({ page, base, edition: scene.alternate, screenshots });
       continue;
     }
+    if (scene.id === 'quant-analysis') {
+      await page.goto(new URL(scene.source, base).href, { waitUntil: 'networkidle0' });
+      await page.waitForFunction(() => window.__sceneReady === true && window.__quantStats?.optProblems === 10);
+      assert.equal(await page.evaluate(() => window.__quantStats.statProblems), 11);
+      assert.match(await page.$eval('#cflp-readout', el => el.textContent), /北京 · 上海 · 广州 · 武汉/);
+      await page.click('[data-cflp-preset="1.15,1500"]');
+      assert.match(await page.$eval('#cflp-readout', el => el.textContent), /重庆/);
+      await page.click('[data-opt-tab="o3"]');
+      await page.click('#o3-final');
+      assert.match(await page.$eval('#o3-step-label', el => el.textContent), /v = 25/);
+      await page.click('[data-stat-tab="s3"]');
+      assert.match(await page.$eval('#s3-readout', el => el.textContent), /31,579/);
+      await page.evaluate(() => document.getElementById('report').scrollIntoView({ behavior: 'instant' }));
+      await page.screenshot({ path: path.join(screenshots, 'quant-analysis.png'), fullPage: false });
+      await page.setViewport({ width: 390, height: 844 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'quant-analysis overflows on mobile');
+      await page.screenshot({ path: path.join(screenshots, 'quant-analysis-mobile.png'), fullPage: false });
+      await page.setViewport({ width: 1440, height: 1000 });
+      await page.goto(base, { waitUntil: 'networkidle0' });
+      continue;
+    }
     await page.goto(new URL(`scene.html?scene=${scene.id}`, base).href, { waitUntil: 'networkidle0' });
     await page.waitForFunction(() => document.getElementById('preview-status').hidden
       || document.getElementById('preview-status').getAttribute('role') === 'alert');

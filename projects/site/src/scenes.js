@@ -48,6 +48,12 @@ export const scenes = [
     source: 'scenes/mars-lab/', number: '08', standalone: true,
     alternate: { id: 'mars-lab-v2', title: 'V2 · 清晨接力', source: 'scenes/mars-lab/v2/', standalone: true },
   },
+  {
+    id: 'quant-analysis', title: '定量分析交互实验室', english: 'QUANTITATIVE ANALYSIS · THU MEM',
+    category: '统计推断 × 运筹优化', description: '从 2023 年十省市宏观统计出发，交互推演物流枢纽混合整数选址，并开源 21 题全解析、Python 源码与原始数据。',
+    detail: '21 题精解 · 8 组实时沙盒 · 开源数据与源码',
+    source: 'scenes/quant-analysis/', number: '09', standalone: true,
+  },
 ];
 
 export const destinations = scenes.flatMap(scene => scene.alternate ? [scene, scene.alternate] : [scene]);
