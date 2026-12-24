@@ -27,11 +27,19 @@ export async function checkMorning({ page, base, edition, screenshots }) {
     window.filmTime = 0;
     performance.now = () => window.filmTime;
   });
+  const duplicates = [];
+  const checkRuntime = message => {
+    if (message.type() === 'warn' && message.text().includes('Multiple instances of Three.js')) {
+      duplicates.push(message.text());
+    }
+  };
+  page.on('console', checkRuntime);
   try {
     await page.goto(base);
     await page.click('.edition-link');
     await shot('departure');
     assert.equal(page.url(), url.href);
+    assert.deepEqual(duplicates, [], 'The lab and campus gate must use the same Three.js runtime');
     assert.match((await advance(27, 'brief')).handoff, /我的原则.*证据/s);
     assert.match((await advance(3, 'design')).handoff, /项目记忆.*32\.0 mm/s);
     assert.equal((await advance(6, 'firmware')).handoff, '');
@@ -44,6 +52,7 @@ export async function checkMorning({ page, base, edition, screenshots }) {
     await page.goto(url.href + '#morning');
     await shot('dawn');
   } finally {
+    page.off('console', checkRuntime);
     await page.removeScriptToEvaluateOnNewDocument(identifier);
   }
   await advance(10, 'measure');

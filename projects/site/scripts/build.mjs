@@ -14,6 +14,15 @@ export let publishedCampusChunks = [];
 
 const sceneHref = scene => scene.standalone ? scene.source : `scene.html?scene=${scene.id}`;
 
+// Imported models may have their own node_modules in the Pages checkout.
+const publishedRuntime = {
+  name: 'published-runtime-dependencies',
+  setup(context) {
+    context.onResolve({ filter: /^(?:three(?:\/|$)|polygon-clipping$)/ }, args =>
+      ({ path: fileURLToPath(import.meta.resolve(args.path)) }));
+  },
+};
+
 async function copy(source, destination) {
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(source, destination);
@@ -74,7 +83,7 @@ export async function buildSite() {
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
     ['projects/mars-lab/index.html', 'scenes/mars-lab/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
-  await buildMarsLab(path.join(output, 'scenes', 'mars-lab', 'v2'));
+  await buildMarsLab(path.join(output, 'scenes', 'mars-lab', 'v2'), publishedRuntime);
   for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
     'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',
     ...['course','hardware','running-gear','platform','sampler','gravel-scoop','links','lesson'].map(name=>`knowledge/${name}.js`),
@@ -114,10 +123,7 @@ export async function buildSite() {
       chunkNames: 'chunks/[name]-[hash]', metafile: campus, target: 'chrome120',
       define: { __PHOTO_SITE_COUNT__: '0' },
       legalComments: 'inline',
-      plugins: [{ name: 'published-runtime-dependencies', setup(context) {
-        context.onResolve({ filter: /^(?:three(?:\/|$)|polygon-clipping$)/ }, args =>
-          ({ path: fileURLToPath(import.meta.resolve(args.path)) }));
-      } }],
+      plugins: [publishedRuntime],
     });
     if (campus) {
       publishedCampusChunks = Object.keys(result.metafile.outputs).map(file => path.relative(output, path.resolve(file)).split(path.sep).join('/'))

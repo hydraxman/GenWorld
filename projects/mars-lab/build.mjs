@@ -24,7 +24,7 @@ export async function sharedMedia() {
   };
 }
 
-export async function buildMarsLab(output) {
+export async function buildMarsLab(output, publishedRuntime) {
   const { assets, sky, mark, css, license } = await sharedMedia();
   const encode = async (name, mime) =>
     `data:${mime};base64,${(await readFile(path.join(lab, 'art', name))).toString('base64')}`;
@@ -38,7 +38,7 @@ export async function buildMarsLab(output) {
   const { outputFiles } = await build({
     entryPoints: [path.join(lab, 'src', 'app.js')],
     bundle: true, minify: true, write: false, format: 'esm', target: 'es2022',
-    plugins: [{ name: 'mars-surface', setup(context) {
+    plugins: [publishedRuntime, { name: 'mars-surface', setup(context) {
       context.onResolve({ filter: /^mars-surface$/ }, () => ({ path: 'terrain', namespace: 'mars' }));
       context.onLoad({ filter: /.*/, namespace: 'mars' }, () => ({
         contents: `import * as THREE from 'three';
