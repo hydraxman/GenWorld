@@ -85,7 +85,7 @@ export async function buildSite() {
   ]) await copy(path.join(repository, source), path.join(output, destination));
   for (const file of [
     'index.html', 'styles.css', 'README.md',
-    ...['app', 'charts', 'content', 'solvers'].map(name => `src/${name}.js`),
+    ...['app', 'charts', 'content', 'diagrams', 'solvers'].map(name => `src/${name}.js`),
     'data/quant-data.json',
     ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
       'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),

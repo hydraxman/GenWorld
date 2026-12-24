@@ -45,7 +45,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
     'scenes/microduck/index.html',
     'scenes/mars-lab/index.html', 'scenes/mars-lab/v2/index.html',
     ...['index.html', 'styles.css', 'README.md',
-      ...['app', 'charts', 'content', 'solvers'].map(name => `src/${name}.js`),
+      ...['app', 'charts', 'content', 'diagrams', 'solvers'].map(name => `src/${name}.js`),
       'data/quant-data.json',
       ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
         'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),

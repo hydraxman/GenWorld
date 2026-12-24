@@ -106,7 +106,11 @@ try {
     if (scene.id === 'quant-analysis') {
       await page.goto(new URL(scene.source, base).href, { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => window.__sceneReady === true && window.__quantStats?.optProblems === 10);
+      assert.equal(await page.evaluate(() => window.__quantStats.conceptNodes), 12);
       assert.equal(await page.evaluate(() => window.__quantStats.statProblems), 11);
+      await page.click('[data-cg-focus="dual"]');
+      assert.match(await page.$eval('#concept-inspector', el => el.textContent), /影子价格/);
+      await page.screenshot({ path: path.join(screenshots, 'quant-analysis-concept.png'), fullPage: false });
       assert.match(await page.$eval('#cflp-readout', el => el.textContent), /北京 · 上海 · 广州 · 武汉/);
       await page.click('[data-cflp-preset="1.15,1500"]');
       assert.match(await page.$eval('#cflp-readout', el => el.textContent), /重庆/);
