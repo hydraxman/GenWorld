@@ -28,7 +28,7 @@ export async function buildMarsLab(output, publishedRuntime) {
   const { assets, sky, mark, css, license } = await sharedMedia();
   const encode = async (name, mime) =>
     `data:${mime};base64,${(await readFile(path.join(lab, 'art', name))).toString('base64')}`;
-  for (const name of ['dorm', 'forge', 'head', 'mount', 'measure']) {
+  for (const name of ['lookout', 'dorm', 'forge', 'head', 'mount', 'measure']) {
     assets[name] = await encode(`${name}.webp`, 'image/webp');
   }
   assets.chimes = await encode('morning.mp3', 'audio/mpeg');

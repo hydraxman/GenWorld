@@ -1,41 +1,44 @@
 import {stages} from './mission.js';
+import {smooth} from './optics.js';
 import {observatory} from './observatory.js';
 import {morningStart,extraSeconds,morningCues,handoffs} from './morning.js';
 
 const length=80+extraSeconds;
 const cues=[
-  [0,0,'departure','cover','一人清华火星|Agent 造车团'],
-  [4,0,'question','question','一个人和一支智能体团队，|能造出会做科研的火星车吗？'],
-  [8,1,'observer','close','地球的指令还在路上。|天黑前，它该拍哪片岩层？','清华园 · AgentKnight 一人实验室'],
-  [12,1,'reference','close','我想给它一双|像祝融号那样的眼睛。','祝融号 · 双目相机'],
-  [16,2,'summon','call','AgentKnight，集合。'],
-  [18,2,'teams','fleet','48 名智能体，六队分头开工。'],
-  [21.5,2,'missing','fleet','天色暗下来，车轮又打滑呢？'],
-  [24,2,'relief','fleet','团长再派一队，把两项放在一起测。'],
-  [26,3,'brief','course','我定观测目标，|三队分头验证。',0],
-  [29,3,'design','course','结构队改支架，|验证队重算视野。',1],
-  [32,3,'circuit','course','电路还在画，|采购队已经在比价。',2],
-  [35,3,'firmware','course','电路板还没到，|先用模拟信号联调。',3],
+  [0,0,'departure','cover',''],
+  [4,0,'question','agent','嘿，带上你的 Agent 小队，去趟火星？'],
+  [8,1,'observer','student','等我这句「拍这儿」传到火星，天都黑了。','清华园 · 一人实验室'],
+  [12,1,'reference','student','装上这双眼睛，让车自己挑，怎么样？','祝融号 · 双目相机'],
+  [16,2,'summon','student','AgentKnight，叫上大伙儿！'],
+  [18,2,'teams','agent','到！六支小队，48 个 Agent，一个不少。'],
+  [21.5,2,'missing','student','天快黑了，车轮又打滑，测过吗？'],
+  [24,2,'relief','agent','还真漏了。再来八个！'],
+  [26,3,'brief','student','我想知道，它为什么选这块石头。',0],
+  [29,3,'design','student','把相机抬高点，别让车头挡住了。',1],
+  [32,3,'circuit','agent','你画电路，我去问价。',2],
+  [35,3,'firmware','agent','板子还没到，先用模拟信号试刹车。',3],
   ...morningCues,
-  [49,3,'station','course','对齐影像和轮速，|找到打滑的那一帧。',5],
-  [51.5,3,'vision','course','同一片岩层，|两种算法怎么选？',6],
-  [54,3,'outage','outage','失联。',7],
-  [56,3,'recover','course','原地停车。|重连后只补数据。',7],
-  [59,3,'retest','course','增援小队只重跑|弱光下打滑的那一段。',8],
-  [62,3,'demo','course','第 100 小时，|我来改参数，现场重跑。',9],
-  [66,4,'traverse','finding','','火星环境模拟 · 3.71 m/s²'],
-  [67.5,4,'dusk','finding','日落前，|只够再拍一张。','火星环境模拟 · 3.71 m/s²'],
-  [70,4,'candidate','finding','车轮停稳。|它选中了这片岩层。','AgentKnight · 自主观测推演'],
-  [73,4,'review','finding','是岩层，还是阴影？|我得看过原图再判断。','AgentKnight · 模拟观测'],
-  [76,5,'window','window','六队就绪。|清华园，准备发射。','AgentKnight · 概念发射'],
-  [78.5,5,'count','count','','AgentKnight · 概念发射'],
+  [49,3,'station','student','停！就这帧，轮子打滑了。',5],
+  [51.5,3,'vision','student','这道纹，两个模型怎么说？',6],
+  [54,3,'outage','student','咦，信号断了。',7],
+  [56,3,'recover','agent','车停稳了。信号一回来，就补传照片。',7],
+  [59,3,'retest','student','把灯调暗，刚才那段坡再跑一遍。',8],
+  [62,3,'demo','student','一百个小时了。这回我来，换个参数试试。',9],
+  [66,4,'traverse','student','','火星环境模拟 · 3.71 m/s²'],
+  [67.5,4,'dusk','student','太阳快落山了。只够再拍一张。','火星环境模拟 · 3.71 m/s²'],
+  [70,4,'candidate','agent','看，它选了那道纹。','自主观测推演'],
+  [73,4,'review','student','是岩层，还是影子？把原图给我。','自主观测推演'],
+  [76,5,'window','agent','窗口开了。清华园，准备点火！','概念发射'],
+  [78.5,5,'count','count','','概念发射'],
   [80,5,'lift','window','','概念发射'],
-  [84,5,'arrival','arrival','一人，一团，|下一站火星。']
+  [84,5,'arrival','student','走，去火星看个究竟。']
 ];
 const story=cues.map(([at,chapter,id,layout,line,detail],i)=>({
   at,chapter,id,layout,line,end:cues[i+1]?.[0]??length,
   stage:chapter===3?detail:null,place:chapter!==3?detail:''
 }));
+// A stage can have several lines of dialogue, but is one stop for navigation.
+const stops=story.filter((shot,i)=>shot.chapter!==story[i-1]?.chapter||shot.stage!==story[i-1]?.stage);
 
 function lettering($,shot,arrow){
   const title=$('line'),folio=$('folio');
@@ -44,12 +47,8 @@ function lettering($,shot,arrow){
   const handoff=$('handoff');
   handoff.hidden=!handoffs[shot.id];
   handoff.innerHTML=handoffs[shot.id]??'';
-  let html=shot.line.replace(/([，。？])(?=\||$)/g,'<span>$1</span>').replaceAll('|','<br>');
-  if(shot.id==='departure')html=html.replace('Agent','<span>Agent</span>');
-  else if(shot.id==='summon')html=html.replace('AgentKnight','<span>AgentKnight</span>');
-  title.innerHTML=html;
+  title.textContent=shot.line;
   title.hidden=!shot.line&&shot.id!=='count';
-  $('signature').hidden=!['departure','question','arrival','summon'].includes(shot.id);
   folio.hidden=!shot.place&&shot.stage===null;
   folio.className=shot.stage===null?'place':'';
   if(shot.stage!==null){
@@ -65,7 +64,7 @@ function lettering($,shot,arrow){
 async function preload($){
   const images={sky:$('universe'),mars:$('heroMars'),earth:$('heroEarth'),chief:$('commander')};
   for(const [id,url] of Object.entries(ASSETS)){
-    if(id in images||!url.startsWith('data:image/webp')||['gate','surface','dune','printer'].includes(id))continue;
+    if(id in images||!url.startsWith('data:image/webp')||['gate','surface','dune','printer','observer'].includes(id))continue;
     const image=new Image();
     image.src=url;images[id]=image;
   }
@@ -77,18 +76,19 @@ async function preload($){
   return images;
 }
 
-export function beginShow($,{glyph,arrow},reduced,explore,leave){
+export function beginShow($,{glyph,arrow},reduced,explore,leave,selectedStage){
   const body=document.body,score=new Audio(ASSETS.music),chimes=new Audio(ASSETS.chimes);
   score.loop=true;score.volume=.62;chimes.volume=.73;
   let track=score;
   let player,frame,paused=false,showing=true,sound=true,away=false;
   let time=location.hash==='#morning'?morningStart:0;
   let previous=0,lastSync=0,audioRequest=0,idle,notice,shot;
-  let maxWidth=2400,samples=0,frameCost=0;
+  let maxWidth=1920,samples=0,frameCost=0;
   const visible=()=>!away&&!document.hidden;
-  const wake=()=>{
+  const wake=event=>{
     if(!showing)return;
     body.classList.add('awake');
+    body.classList.toggle('near-controls',!event||event.clientY<128);
     clearTimeout(idle);
     idle=setTimeout(()=>body.classList.remove('awake'),2450);
   };
@@ -132,18 +132,15 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
     }
     if(reduced.matches&&!force&&!changed)return;
     const age=time-shot.at,tail=shot.end-time;
-    const enter=shot.at===0||shot.id==='count'?1:Math.min(1,age/.26);
-    const exit=Math.min(1,tail/(shot.id==='arrival'?.64:.18));
-    const ease=1-(1-enter)**3;
-    const opacity=reduced.matches?1:ease*exit;
-    const motion=reduced.matches?0:(1-ease)*17;
-    $('line').style.opacity=opacity;
-    $('line').style.transform=`translateY(${motion}px)`;
-    if(!$('handoff').hidden)$('handoff').style.opacity=opacity;
-    if(shot.stage===4)$('folio').style.opacity=1;
-    else if(shot.chapter===4)$('folio').style.opacity=shot.id==='traverse'?Math.min(1,age):1;
-    else $('folio').style.opacity=shot.id==='lift'?Math.max(0,1-age*2):opacity;
-    player.paint(shot,reduced.matches?(shot.at+shot.end)/2:time,reduced.matches);
+    const cover=reduced.matches?Number(shot.id==='departure'):
+      1-smooth(3.3,3.94,time)+smooth(length-.53,length,time);
+    $('filmTitle').style.opacity=$('signature').style.opacity=cover;
+    const speech=shot.id==='arrival'?smooth(.62,1.21,tail):smooth(0,.15,tail);
+    $('line').style.opacity=reduced.matches||shot.id==='count'?1:smooth(.03,.22,age)*speech;
+    if(!$('handoff').hidden)$('handoff').style.opacity=reduced.matches?1:smooth(.15,.49,age)*smooth(.03,.27,tail);
+    if(!reduced.matches&&shot.id==='lift')$('folio').style.opacity=1-smooth(0,.62,age);
+    else if(changed||force)$('folio').style.opacity=1;
+    player.paint(reduced.matches?(shot.at+shot.end)/2:time);
   }
   function tick(){
     const now=performance.now(),elapsed=Math.max(0,now-previous);
@@ -168,7 +165,7 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
       const position=trackPosition();
       if(Math.abs(track.currentTime-position)>.14)track.currentTime=position;
     }
-    draw();
+    if(elapsed>0)draw();
     frame=requestAnimationFrame(tick);
   }
   function sync(){
@@ -188,12 +185,28 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
     if(auto===showing)return;
     if(auto)leave();
     showing=auto;
-    clearTimeout(idle);body.classList.remove('awake');
+    clearTimeout(idle);body.classList.remove('awake','near-controls');
     body.classList.toggle('showing',auto);
     window.scrollTo(0,0);
     if(!auto)explore(shot??story[0],time);
     else resize();
     playState();sync();
+  }
+  function step(direction){
+    if(!showing||!player||$('modal').open)return;
+    const i=stops.findLastIndex(s=>s.at<=time);
+    const target=stops[(i+direction+stops.length)%stops.length];
+    // Land after the approach so the subject and line are visible even while paused.
+    time=target.at+Math.min(.85,(target.end-target.at)*.4);
+    if(!paused&&!reduced.matches)player.turn(time,direction);
+    draw(true);sync();
+  }
+  for(const [id,dir] of [['previousTake',-1],['nextTake',1]]){
+    $(id).onclick=event=>{
+      // A mouse click must not turn the next Space (pause) into another skip.
+      if(event.detail)event.currentTarget.blur();
+      step(dir);
+    };
   }
   $('pauseShow').onclick=()=>{
     paused=!paused;
@@ -202,7 +215,11 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
   };
   $('sound').onclick=()=>{sound=!sound;syncAudio();wake()};
   $('explore').onclick=()=>mode(false);
-  $('resumeShow').onclick=()=>{paused=false;mode(true)};
+  $('resumeShow').onclick=()=>{
+    const stage=selectedStage();
+    if(stage!==null&&stage!==shot?.stage)time=stops.find(s=>s.stage===stage).at;
+    paused=false;mode(true);
+  };
   $('replayMorning').onclick=()=>{time=morningStart;paused=false;mode(true)};
   $('full').hidden=!document.fullscreenEnabled;
   $('full').onclick=async()=>{
@@ -219,7 +236,8 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('modal').open||e.target.matches('input'))return;
     if(e.code==='Tab'){wake();return}
-    if(e.code==='Space'&&showing&&!e.target.matches('button:focus-visible'))$('pauseShow').click();
+    if(showing&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))step(e.code==='ArrowLeft'?-1:1);
+    else if(e.code==='Space'&&showing&&!e.target.matches('button:focus-visible'))$('pauseShow').click();
     else if(e.code==='KeyM')$('sound').click();
     else if(e.code==='KeyE')$(showing?'explore':'resumeShow').click();
     else if(e.code==='KeyF'&&document.fullscreenEnabled)$('full').click();
@@ -240,6 +258,7 @@ export function beginShow($,{glyph,arrow},reduced,explore,leave){
   preload($).then(images=>{
     player=observatory($('picture'),images);
     $('resumeShow').disabled=$('replayMorning').disabled=false;
+    $('previousTake').disabled=$('nextTake').disabled=false;
     resize();sync();
   }).catch(error=>{
     console.error('自动播放资源载入失败',error);

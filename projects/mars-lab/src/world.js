@@ -118,20 +118,35 @@ function room(scene,maps) {
   for(const y of [-.65,-.25,.08,.51,.63])tube(scope,ink,0,y,0,.305+y*.065,.034);
   tube(scope,0x12455e,0,.88,0,.26,.04);
   tube(scope,metal,.33,.09,0,.052,.55);
-  const person=group(p,-3.55,0,1.19);
+  const person=group(p,-3.60,0,1.12);
+  const hair=new T.MeshStandardMaterial({color:0x30202a,roughness:.54});
+  const skin=new T.MeshStandardMaterial({color:0xeca670,roughness:.64});
+  const jersey=new T.MeshStandardMaterial({color:0xeee5d9,roughness:.8});
   for(const s of [-1,1]){
     block(person,ink,.155*s,.555,0,.265,.85,.31,.048);
     block(person,0xe1ded5,s*.155,.126,-.068,.3,.19,.47,.06);
     block(person,ink,s*.155,.058,-.068,.31,.046,.48,.02);
-    beam(person,ivory,[s*.27,1.42,0],[s*.39,1.1,-.25],.132);
-    beam(person,ivory,[s*.39,1.1,-.25],[s*.20,1.48,-.49],.114);
-    orb(person,0xc59061,s*.2,1.48,-.49,.125);
+    beam(person,jersey,[s*.27,1.42,0],[s*.39,1.1,-.25],.13);
+    orb(person,jersey,s*.39,1.1,-.25,.13);
+    beam(person,jersey,[s*.39,1.1,-.25],[s*.22,1.43,-.46],.114);
+    beam(person,orange,[s*.25,1.36,-.42],[s*.22,1.43,-.46],.118);
+    orb(person,skin,s*.2,1.48,-.49,.107);
   }
-  block(person,ivory,0,1.2,0,.66,.77,.44,.095);
-  block(person,orange,0,1.46,.23,.36,.09,.02);
-  block(person,0xc58d61,0,1.86,-.11,.5,.57,.48,.15);
-  block(person,0x322627,0,2,-.065,.57,.4,.54,.13);
-  block(person,0x30252a,0,1.87,.105,.56,.29,.25,.08);
+  block(person,jersey,0,1.2,0,.66,.77,.44,.14);
+  orb(person,jersey,0,1.405,.13,.34).scale.set(.372,.218,.226);
+  orb(person,orange,0,1.517,.124,.31).scale.set(.334,.098,.214);
+  const head=group(person,0,1.817,-.155);head.rotation.x=-.17;
+  block(head,skin,0,0,0,.567,.564,.513,.182);
+  block(head,hair,0,.143,.046,.619,.379,.538,.167);
+  block(head,hair,0,.051,.14,.581,.415,.312,.14);
+  for(const side of [-1,1]){
+    orb(head,skin,side*.282,-.046,0,.059);
+    orb(head,ink,side*.114,-.015,-.25,.027).scale.y=.04;
+  }
+  for(let j=-2;j<=2;j++){
+    const lock=orb(head,hair,j*.103,.196+.04*Math.sin(2*j),-.116,.107);
+    lock.scale.set(.112,.14,.187);lock.rotation.z=-.26;
+  }
   const mid=bench(p,.05,.60,3.9);
   const desk=bench(p,3.78,1.35,2.44);
   const left=bench(p,-.62,-1.96,3.9);

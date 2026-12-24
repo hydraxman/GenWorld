@@ -43,7 +43,9 @@ npm run build
 
 `npm run build:pages` 生成带导航的静态预览站点，`npm run test:pages` 检查发布内容。Pages 从 `gh-pages` 分支发布，主分支相关文件更新后自动构建；只打包精选场景及必要的许可素材，不发布参考照片或视频制作素材。
 
-火星造车团原版保留为独立页面。V2 构建时复用原版内嵌的模型画面、角色、字体与配乐，生成 `output/pages/scenes/mars-lab/v2/index.html`，可单文件离线打开。两版均为教学推演，不创建定时任务或控制设备。
+火星造车团原版保留为独立页面。V2 默认连续播放，点击画面左侧三分之一回到上一阶段，点击其余区域进入下一阶段，也可用方向键切换、空格暂停、`E` 进入自由探索。两版均为教学推演，不创建定时任务或控制设备。
+
+V2 复用原版素材与配乐，生成可离线打开的 `output/pages/scenes/mars-lab/v2/index.html`。学生和室内光影已离线烘焙，观看和构建均不需要 Blender。重制人物近景时，在仓库根目录运行 `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python projects/mars-lab/scripts/student.py -- --publish`；去掉 `--publish` 可只输出预览。
 
 舜德楼统一从“清华园”中的快捷视角或建筑目录访问，不再设置重复的首页场景卡片；独立 `projects/shunde` 原模型与制作工程继续保留，校园直接复用其建筑与程序材质。
 

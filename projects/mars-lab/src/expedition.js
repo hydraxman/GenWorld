@@ -4,7 +4,7 @@ import {simulation} from './station.js';
 import {tau,amber,ice,mint,linen,limit,mix,smooth,point} from './optics.js';
 
 export function expedition(o,images){
-  const {c,pose,still,wash,light,flare,dot,rule,text,arc,signal,scan,sky,motes,floor,brackets,dust}=o;
+  const {c,pose,still,wash,light,flare,dot,rule,text,arc,signal,scan,motes,floor,brackets,dust}=o;
   function rover(x,y,size,p){
     pose(x,y,size);c.translate(-800,-450);
     if(p===0||p===1)c.drawImage(images.survey,0,0);
@@ -18,16 +18,17 @@ export function expedition(o,images){
   function surface(t){
     const reveal=smooth(58,59.12,t),age=Math.max(0,t-59.12);
     const roll=1-(1-limit(age/2.81))**1.45,reading=smooth(60.82,62.29,t);
-    const focus=smooth(62,66.7,t),z=1.13-.085*roll+.044*focus;
-    const ox=794+75*(1-roll)-25*focus,oy=450;
+    const focus=smooth(62,66.7,t),returning=smooth(66.32,68.66,t);
+    const z=1.17-.085*roll+.086*focus+.16*returning;
+    const ox=794+75*(1-roll)-25*focus-96*returning,oy=439+98*returning;
     // Keep the assembled rover in the same place as the test bench gives way to the twin.
-    const x=mix(1092,344+179*roll-34*focus,reveal),y=mix(433,555+18*roll+15*focus,reveal);
-    const size=mix(.86,.702+.076*roll+.034*focus,reveal);
+    const x=mix(817,374+167*roll-54*focus,reveal)-176*returning;
+    const y=mix(405,462+18*roll+6*focus,reveal)+205*returning;
+    const size=mix(.86,.672+.064*roll+.052*focus,reveal)+.1*returning;
     if(reveal<1){
-      sky(t,.38);light(1090,440,548,'#407e9e',.42);
-      floor(1092,740,309,t);
+      floor(817,736,342,t);
     }
-    c.save();c.globalAlpha=reveal;
+    c.save();c.globalAlpha*=reveal;
     still('basin',ox,oy,1600*z);
     light(164,75,547,'#ffd3a3',.57);
     for(let i=0;i<6;i++){
@@ -47,7 +48,7 @@ export function expedition(o,images){
     const beam=reading*(1-smooth(64.6,65.31,t));
     const scanY=targetY+76*Math.sin(phase*3.2);
     if(beam>0){
-      c.save();c.globalAlpha=beam;
+      c.save();c.globalAlpha*=beam;
       const fan=c.createLinearGradient(eyeX,eyeY,targetX,scanY);
       fan.addColorStop(0,'#67fbff15');fan.addColorStop(1,'#70fff568');
       c.beginPath();c.moveTo(eyeX,eyeY);
@@ -63,7 +64,7 @@ export function expedition(o,images){
       flare(eyeX,eyeY,67,ice);c.restore();
     }
     if(reading){
-      c.save();c.globalAlpha=reading;
+      c.save();c.globalAlpha*=reading*(1-smooth(66.68,67.67,t));
       brackets(targetX,targetY,397,232,linen,t);
       const f=.39+.35*smooth(60.4,62.98,t),contrast=simulation('grab',f).contrast;
       const clr=contrast>=35?'#ffd7a3':mint;
@@ -73,7 +74,7 @@ export function expedition(o,images){
         for(let j=0;j<=96;j++)values.push(912+j*4.5,437-simulation('grab',f*j/96).contrast*1.65);
         rule(values,clr,.98,2.3);dot(values.at(-2),values.at(-1),4,linen);
       }else{
-        text('车载策略 · 换个角度复拍',912,345,21,linen);
+        text('原图回传',912,345,22,linen);
         const a=smooth(65.09,65.66,t);
         signal([x-155,y-195,184,165,521,32,880,-16],(t-65)*.62,amber,a);
         flare(x-155,y-195,53,amber,.61*a);
@@ -82,15 +83,14 @@ export function expedition(o,images){
       if(squad){
         for(const [j,idx] of [1,5,4].entries()){
           const [id,,,,,,color]=teams[idx];
-          const kx=182+j*88,ky=138;
+          const kx=182+j*88,ky=181;
           still(id,kx,ky,78,squad*.96);
           dot(kx,ky+42,3.5,color,squad);
         }
-        text('科学 × 验证 × 通信',142,202,17,'#e8f1f5');
       }
       c.restore();
     }
-    c.save();c.globalAlpha=reveal;
+    c.save();c.globalAlpha*=reveal;
     wash(0,900,0,687,'#140f19eb','#170e1468','#160d1000');c.restore();
     motes(t,0,346,1600,524,.67,2.35,154);
   }
@@ -120,8 +120,14 @@ export function expedition(o,images){
     const age=t-72,p=limit(age/4),blast=smooth(-.12,.12,age);
     const track=2150*Math.max(0,p-.19)**2;
     const atmosphere=1-smooth(.28,.94,p);
-    if(atmosphere<1)sky(t,.05);
-    still('dusk',800,427+88*p,1850,atmosphere);
+    const approach=1-smooth(67.14,72,t),rise=1-smooth(67.21,69.57,t);
+    still('dusk',800,427+88*p-36*approach,1850,atmosphere*smooth(67.14,68.35,t));
+    if(!blast&&rise<1){
+      c.save();c.globalAlpha*=1-rise;
+      wash(77,0,780,0,'#060d179e','#0f12205a','#13192a00');
+      c.restore();
+    }
+    pose(800,450+123*approach+717*rise,1+.12*approach);c.translate(-800,-450);
     light(1103,537+track*.32,830,'#ff9553',.61*atmosphere,.51);
     if(track<690){
       c.save();c.translate(0,track);
@@ -158,7 +164,7 @@ export function expedition(o,images){
     }
     pose(x,y,s,.041*smooth(0,.58,p));
     if(blast){
-      c.save();c.globalCompositeOperation='lighter';c.globalAlpha=blast;
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=blast;
       for(const dx of [-49,49,0])nozzle(dx,-7,dx?15:25,(dx?331:520)*(1+.045*Math.sin(t*46)),t+dx);
       c.restore();
     }
@@ -182,8 +188,7 @@ export function expedition(o,images){
           dot(sx,sy,1.9,linen,(1-f)*power);
         }
       }
-    }else{
-      wash(77,0,780,0,'#060d179e','#0f12205a','#13192a00');
+    }else if(rise<1){
       const lead=transfer.lead*360/tau;
       const a=limit((t-68)/1.82);
       const path=[153,480,249,404,392,462,497,402];
@@ -192,7 +197,7 @@ export function expedition(o,images){
       still('earth',153,480,35);still('mars',497,402,42);
       flare(...point(path,a),22,amber);
       const angle=mix(lead-1.9,lead,smooth(0,1,a));
-      text(t<70.5?`火星领先地球   ${angle.toFixed(1)}°`:`窗口开启   ·   ${lead.toFixed(1)}°`,136,539,22,linen);
+      text(t<70.5?`火星领先地球   ${angle.toFixed(1)}°`:`发射窗口   ·   ${lead.toFixed(1)}°`,136,539,22,linen);
       for(const [i,[id,,,,,,color]] of teams.entries()){
         const ready=smooth(68.2+i*.26,68.7+i*.26,t);
         const kx=166+i*66,ky=638;
@@ -203,6 +208,7 @@ export function expedition(o,images){
       motes(t,0,88,1600,790,.49,.28);
     }
     if(p>.75)light(x,y+225,550,'#f3ac6f',.63*smooth(.75,1,p),1.65);
+    c.restore();
   }
   return {surface,launch};
 }

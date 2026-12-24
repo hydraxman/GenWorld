@@ -1,6 +1,11 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+// Keep each plate in the same camera coordinates without decoding its transparent margins.
+export const plateBounds={
+  forge:[224,72,672,1304],head:[472,456,176,272],mount:[348,1038,424,190],measure:[300,254,1156,642]
+};
+
 const alloy=new T.MeshStandardMaterial({color:0x92a3b1,roughness:.29,metalness:.74});
 const frame=new T.MeshStandardMaterial({color:0x243649,roughness:.38,metalness:.55});
 const rubber=new T.MeshStandardMaterial({color:0x121d2b,roughness:.77});

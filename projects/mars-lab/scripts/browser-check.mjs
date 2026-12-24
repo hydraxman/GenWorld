@@ -40,7 +40,21 @@ export async function checkMorning({ page, base, edition, screenshots }) {
     await shot('departure');
     assert.equal(page.url(), url.href);
     assert.deepEqual(duplicates, [], 'The lab and campus gate must use the same Three.js runtime');
-    assert.match((await advance(27, 'brief')).handoff, /我的原则.*证据/s);
+    assert.ok(await page.evaluate(() => ['previousTake', 'nextTake'].every(id =>
+      getComputedStyle(document.getElementById(id)).opacity === '0')));
+    await page.mouse.click(720, 500);
+    await advance(.4, 'observer');
+    await page.mouse.click(80, 500);
+    await advance(.4, 'departure');
+    await page.keyboard.press('Space');
+    await page.waitForSelector('body.paused');
+    await page.keyboard.press('ArrowLeft');
+    await advance(8, 'window');
+    await page.keyboard.press('ArrowRight');
+    await advance(2, 'departure');
+    await page.keyboard.press('Space');
+    await advance(3.5, 'question');
+    assert.match((await advance(23, 'brief')).handoff, /我的原则.*证据/s);
     assert.match((await advance(3, 'design')).handoff, /项目记忆.*32\.0 mm/s);
     assert.equal((await advance(6, 'firmware')).handoff, '');
     assert.match((await advance(3, 'dawn')).handoff, /每天 06:00/);
@@ -62,7 +76,7 @@ export async function checkMorning({ page, base, edition, screenshots }) {
   await page.click('#replayMorning');
   assert.match((await advance(1, 'dawn')).handoff, /每天 06:00/);
   await page.screenshot({ path: path.join(screenshots, 'mars-lab-v2-dawn.png') });
-  assert.match((await advance(3, 'preheat')).handoff, /核准.*值守/);
+  assert.match((await advance(3, 'preheat')).handoff, /核准.*值守/s);
   await advance(4, 'print');
   await page.screenshot({ path: path.join(screenshots, 'mars-lab-v2-print.png') });
   const receipt = await advance(2, 'measure');
@@ -75,5 +89,10 @@ export async function checkMorning({ page, base, edition, screenshots }) {
   await advance(31, 'lift');
   await advance(5, 'arrival');
   await advance(3, 'departure');
+  for (const id of ['observer', 'summon', 'brief', 'design', 'circuit', 'firmware', 'dawn', 'station',
+    'vision', 'outage', 'retest', 'demo', 'traverse', 'window', 'departure']) {
+    await page.mouse.click(1120, 500);
+    await advance(.42, id);
+  }
   await page.goto(base);
 }

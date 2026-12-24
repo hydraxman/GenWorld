@@ -15,8 +15,8 @@ function buffer(w,h){
 // A fixed lens makes the plate coordinates, projected light and particle paths agree.
 export function optics(canvas,images){
   const c=canvas.getContext('2d',{alpha:false});
-  const frozen=buffer(1,1),glows=new Map();
-  let seed=496,lastTime=-1,lastScene,fadeAt;
+  const glows=new Map();
+  let seed=496,turning;
   const rand=()=>((seed=seed*16807%2147483647)/2147483647);
   const dust=Array.from({length:170},()=>[rand(),rand(),rand(),rand()]);
   const field=buffer(2176,1224),g=field.getContext('2d',{alpha:false});
@@ -28,15 +28,21 @@ export function optics(canvas,images){
   }
   function resize(maxWidth=2400){
     const w=Math.round(Math.min(maxWidth,canvas.clientWidth*devicePixelRatio)/16)*16;
-    if(!w||w===canvas.width&&frozen.width===w)return;
-    canvas.width=frozen.width=w;canvas.height=frozen.height=w*9/16;
+    turning=null;
+    if(!w)return;
+    if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
     c.setTransform(canvas.width/1600,0,0,canvas.height/900,0,0);
-    c.lineCap='round';c.lineJoin='round';lastTime=-1;
+    c.lineCap='round';c.lineJoin='round';
   }
-  function pose(x,y,scale,angle=0){
+  function pose(x,y,scale,angle=0,opacity=1){
     c.save();c.translate(x,y);
     if(angle)c.rotate(angle);
     c.scale(scale,scale);
+    c.globalAlpha*=limit(opacity);
+  }
+  function layer(alpha,draw){
+    if(alpha<=0)return;
+    c.save();c.globalAlpha*=limit(alpha);draw();c.restore();
   }
   function still(key,x,y,width,alpha=1,angle=0,flip=false){
     if(alpha<=0||width<=0)return;
@@ -172,21 +178,18 @@ export function optics(canvas,images){
       rule([X-a*e,Y,X,Y,X,Y-b*e],color,.95,2.2);
     }
   }
-  function compose(scene,t,at,draw,reduce){
-    const changed=lastScene!==scene;
-    const fade=scene==='observer'?.67:scene==='surface'||scene==='launch'?.53:.31;
-    if(changed&&lastTime>=0&&t>=lastTime&&t-lastTime<.2&&!reduce&&t-at<fade){
-      frozen.getContext('2d').drawImage(canvas,0,0);
-      fadeAt=at;
-    }else if(changed||lastTime<0)fadeAt=null;
-    c.save();draw();c.restore();
-    if(fadeAt===at&&t-at<fade&&!reduce){
-      const p=smooth(0,fade,t-at);
-      const zoom=scene==='observer'?p*.18:p*.022;
-      c.globalAlpha=1-p;
-      c.drawImage(frozen,-800*zoom,-450*zoom,1600*(1+zoom),900*(1+zoom));c.globalAlpha=1;
-    }
-    lastTime=t;lastScene=scene;
+  // Only a manual jump needs a copy. Autoplay uses the live, continuous camera.
+  function turn(at,direction){
+    const image=turning?.image??buffer(1120,630);
+    image.getContext('2d',{alpha:false}).drawImage(canvas,0,0,image.width,image.height);
+    turning={at,direction,image};
   }
-  return {c,resize,pose,still,fill,wash,light,flare,dot,ring,rule,text,arc,signal,stream,scan,sky,motes,floor,brackets,dust,compose};
+  function finishTurn(t){
+    if(!turning)return;
+    const p=smooth(0,.36,t-turning.at);
+    if(p===1){turning=null;return}
+    pose(800-48*p*turning.direction,450,1+.093*p,0,1-p);
+    c.drawImage(turning.image,-800,-450,1600,900);c.restore();
+  }
+  return {c,resize,pose,layer,still,fill,wash,light,flare,dot,ring,rule,text,arc,signal,stream,scan,sky,motes,floor,brackets,dust,turn,finishTurn};
 }
