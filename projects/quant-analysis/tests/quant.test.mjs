@@ -26,6 +26,19 @@ test('CFLP JS solver matches Python SciPy HiGHS across all 12 sensitivity scenar
   }
 });
 
+test('compare like-for-like annual costs, including the break-even and radius constraint', () => {
+  const cfg = data.report.cflp;
+  const boundary = 3900 / (96.64 * 39.43);
+  const at = solveCFLP(cfg, boundary, 1500).byCount;
+  assert.ok(Math.abs(at[4].totalCost - at[5].totalCost) < 1e-6);
+  assert.equal(solveCFLP(cfg, 1.0234, 1500).selectedHubs.length, 4);
+  assert.equal(solveCFLP(cfg, 1.0235, 1500).selectedHubs.length, 5);
+  const { 4: four, 5: five } = solveCFLP(cfg, 1.15, 1500).byCount;
+  assert.ok(Math.abs(four.totalCost - five.totalCost - 482.09248) < 1e-6);
+  assert.equal(((1 - five.avgDistKm / four.avgDistKm) * 100).toFixed(2), '16.03');
+  assert.equal(solveCFLP(cfg, 1, 900).byCount[4], undefined);
+});
+
 test('Auto LP solver (Problem 2.2) matches HiGHS at baseline and crosses threshold at c3=90', () => {
   const base = solveAutoLP(30);
   assert.ok(Math.abs(base.z - 62400) < 1e-6);

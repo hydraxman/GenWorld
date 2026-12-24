@@ -100,7 +100,7 @@ export function renderCFLPMapSVG(regionsRows, cflpCfg, sol) {
     <rect x="0" y="0" width="${W}" height="${H}" fill="#fcfcf8" rx="6" />
     ${grid}${flows}${nodes}
     <g transform="translate(54, 16)" font-size="10" fill="${C.muted}">
-      <circle cx="0" cy="0" r="4.5" fill="${C.red}" /><text x="9" y="3.5">入选国家枢纽</text>
+      <circle cx="0" cy="0" r="4.5" fill="${C.red}" /><text x="9" y="3.5">入选枢纽</text>
       <rect x="86" y="-4" width="8.5" height="8.5" rx="1.5" fill="#e2e6dc" stroke="${C.muted}" /><text x="99" y="3.5">暂缓备选枢纽</text>
       <circle cx="184" cy="0" r="4" fill="${C.navy}" /><text x="193" y="3.5">需求省市（线标：万吨/年）</text>
     </g>
@@ -121,7 +121,7 @@ export function render2DLPSVG(mode, zSlider) {
     const sx = x => pad.l + (x / xMax) * pw;
     const sy = y => pad.t + ph - (y / yMax) * ph;
     const poly = [[0, 0], [30, 0], [70 / 3, 40 / 3], [0, 110 / 3]].map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ');
-    const zLineX1 = 0, zLineY1 = zSlider / 20;
+    const zLineX1 = Math.max(0, (zSlider - 20 * yMax) / 25), zLineY1 = zSlider / 20;
     const zLineX2 = zSlider / 25, zLineY2 = 0;
 
     let ticks = '';
@@ -132,7 +132,7 @@ export function render2DLPSVG(mode, zSlider) {
       <rect width="${W}" height="${H}" fill="#fcfcf8" rx="6"/>
       ${ticks}
       <polygon points="${poly}" fill="${C.green}" fill-opacity="0.13" stroke="${C.green}" stroke-width="1.2"/>
-      <line x1="${sx(0)}" y1="${sy(44)}" x2="${sx(30)}" y2="${sy(0)}" stroke="${C.navy}" stroke-width="1.8"/>
+      <line x1="${sx((120 - 2 * yMax) / 4)}" y1="${sy(yMax)}" x2="${sx(30)}" y2="${sy(0)}" stroke="${C.navy}" stroke-width="1.8"/>
       <line x1="${sx(0)}" y1="${sy(110 / 3)}" x2="${sx(110 / 3)}" y2="${sy(0)}" stroke="${C.teal}" stroke-width="1.8"/>
       <line x1="${sx(zLineX1)}" y1="${sy(Math.min(zLineY1, yMax))}" x2="${sx(Math.min(zLineX2, xMax))}" y2="${sy(zLineY2)}" stroke="${C.purple}" stroke-width="2.2" stroke-dasharray="6 4"/>
       <circle cx="${sx(70 / 3)}" cy="${sy(40 / 3)}" r="5.5" fill="${C.red}" stroke="#fff" stroke-width="1.5"/>

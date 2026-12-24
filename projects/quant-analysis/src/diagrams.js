@@ -26,21 +26,21 @@ const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;'
 export const CONCEPT_NODES = [
   // Statistical inference column (left)
   { id: 'scale',   x: 115, y: 78,  domain: 'stat', title: '数据计量尺度', sub: '定类·定序·定距·定比', ref: '统计 1.1–1.2', formula: '尺度决定可用统计量与模型', target: '#statistics' },
-  { id: 'dist',    x: 115, y: 186, domain: 'stat', title: '分布与正态检验', sub: '直方图 · 箱线图 · SW 检验', ref: '统计 2.1–2.2', formula: 'W 检验 p ≥ 0.05 → 参数法前提', target: '#statistics' },
-  { id: 'ci',      x: 115, y: 294, domain: 'stat', title: '参数估计 CI', sub: '均值 t · 方差 χ² · 比例 Z', ref: '统计 3.1–3.2', formula: 'x̄ ± t·s/√n ｜ 方差决定公平性', target: '#statistics' },
+  { id: 'dist',    x: 115, y: 186, domain: 'stat', title: '分布与正态检验', sub: '直方图 · 箱线图 · SW 检验', ref: '统计 2.1–2.2', formula: 'p > 0.05：未拒绝正态性，不能证明正态', target: '#statistics' },
+  { id: 'ci',      x: 115, y: 294, domain: 'stat', title: '参数估计 CI', sub: '均值 t · 方差 χ² · 比例 Z', ref: '统计 3.1–3.2', formula: 'x̄ ± t·s/√n ｜ 均值相同，波动可不同', target: '#statistics' },
   { id: 'test',    x: 115, y: 402, domain: 'stat', title: '假设检验 Z / p', sub: 'H₀/H₁ · 拒绝域 · α 权衡', ref: '统计 3.3', formula: 'Z = 2.94 > 1.645 (p = 0.0016)', target: '#statistics' },
 
   // Statistical modeling & bridge column (center)
   { id: 'anova',   x: 375, y: 112, domain: 'stat', title: '方差分析 ANOVA', sub: '单因素梯度 · 双因素交互', ref: '统计 5.1–5.2 · 报告 2.2', formula: 'F = MSB/MSW · 交互效应 p = 0.016', target: '#statistics' },
   { id: 'ols',     x: 375, y: 238, domain: 'stat', title: '最小二乘回归 OLS', sub: '相关 r · 判定 R² · CI/PI · VIF', ref: '统计 4.1–4.2 · 报告 2.2', formula: 'ŷ = −2991 + 0.432x (R² = 85.9%)', target: '#statistics' },
-  { id: 'bridge',  x: 375, y: 372, domain: 'bridge', title: '需求参数预测 Dⱼ', sub: '统计规律 → 优化输入桥', ref: '课程报告 第 2→3 章', formula: '10 省市年需求 2,047.3 万吨/年', target: '#report' },
+  { id: 'bridge',  x: 375, y: 372, domain: 'bridge', title: '情景货量 Dⱼ', sub: '收入总额 × 假设系数', ref: '课程报告 1.2、3.2', formula: '每亿元折算 80 吨，合计 2,047.33 万吨/年', target: '#report' },
 
   // Operations research column (right-mid & far-right)
   { id: 'lp',      x: 645, y: 88,  domain: 'opt', title: '线性规划 LP', sub: '可行域 · 单纯形 · 紧约束', ref: '优化 1.1–2.1', formula: 'max cᵀx  s.t. Ax ≤ b, x ≥ 0', target: '#optimization' },
   { id: 'dual',    x: 645, y: 206, domain: 'opt', title: '对偶与影子价格', sub: '边际价值 y* · 检验数阈值', ref: '优化 1.1 · 2.2', formula: '机会成本 = 90 元 → 零件 C 阈值', target: '#optimization' },
   { id: 'net',     x: 645, y: 324, domain: 'opt', title: '网络流与最小割', sub: '最短路 · MST · 最大流', ref: '优化 4.1–4.2', formula: '最大流 v* = 最小割 c(S,T) = 25', target: '#optimization' },
   { id: 'ip',      x: 895, y: 152, domain: 'opt', title: '整数规划 & 对偶间隙', sub: '0-1 覆盖 · 分支定界 · Δ', ref: '优化 5.1 · 6.1–6.2', formula: 'w_IP(48) < z_LP(48.4) < z_IP(50)', target: '#optimization' },
-  { id: 'cflp',    x: 895, y: 332, domain: 'bridge', title: 'CFLP 枢纽选址决策', sub: '固定投资 + 容量 + 半径 MILP', ref: '优化 5.2 · 课程报告 Ch.3', formula: '4 枢纽(7.96亿) → +15% 跃迁 5 枢纽', target: '#report' },
+  { id: 'cflp',    x: 895, y: 332, domain: 'bridge', title: 'CFLP 枢纽选址决策', sub: '固定费、容量与半径', ref: '优化 5.2 · 课程报告 3.4', formula: '半径 1,500 km：重庆临界货量约 98.91 万吨/年', target: '#report' },
 ];
 
 export const CONCEPT_EDGES = [
@@ -50,11 +50,10 @@ export const CONCEPT_EDGES = [
   { from: 'dist',   to: 'ols',    label: '残差前提',       type: 'flow' },
   { from: 'ci',     to: 'test',   label: '区间↔检验等价',  type: 'dual' },
   { from: 'test',   to: 'ols',    label: 'F/t 显著性',     type: 'flow' },
-  { from: 'anova',  to: 'bridge', label: '梯度分化证明',   type: 'bridge' },
-  { from: 'ols',    to: 'bridge', label: '外推需求规模',   type: 'bridge' },
+  { from: 'bridge', to: 'ols', label: '共用收入数据', type: 'dual' },
   { from: 'lp',     to: 'dual',   label: '强对偶 z*=w*',   type: 'dual' },
   { from: 'lp',     to: 'ip',     label: '加整数约束',     type: 'flow' },
-  { from: 'dual',   to: 'ip',     label: '对偶间隙 Δ>0',   type: 'dual' },
+  { from: 'dual',   to: 'ip',     label: '可能有间隙', type: 'dual' },
   { from: 'lp',     to: 'net',    label: '全幺模特例',     type: 'flow' },
   { from: 'bridge', to: 'cflp',   label: '输送需求 Dⱼ',    type: 'bridge' },
   { from: 'net',    to: 'cflp',   label: '干线流向网络',   type: 'flow' },
@@ -72,7 +71,7 @@ export function renderConceptGraphSVG(activeId = 'bridge') {
     <text x="28" y="38" font-size="12" font-weight="700" fill="${C.navy}">统计推断层 · 发现规律</text>
 
     <rect x="252" y="16" width="246" height="436" rx="10" fill="#f5eef7" fill-opacity="0.62" stroke="#dcc6e3" stroke-dasharray="5 4"/>
-    <text x="266" y="38" font-size="12" font-weight="700" fill="${C.purple}">建模与桥接层 · 预测转化</text>
+    <text x="266" y="38" font-size="12" font-weight="700" fill="${C.purple}">地区收入与货量换算</text>
 
     <rect x="516" y="16" width="490" height="436" rx="10" fill="#edf4f0" fill-opacity="0.65" stroke="#c2d6ca" stroke-dasharray="5 4"/>
     <text x="530" y="38" font-size="12" font-weight="700" fill="${C.green}">运筹优化层 · 约束决策</text>
@@ -81,7 +80,6 @@ export function renderConceptGraphSVG(activeId = 'bridge') {
   let edgesSvg = '';
   // Explicit quadratic Bézier control points for edges that skip an intermediate node
   const curveOverrides = {
-    'anova->bridge': { sx: 461, sy: 124, cx: 500, cy: 242, ex: 461, ey: 360, lx: 472, ly: 242 },
     'lp->net':       { sx: 559, sy: 102, cx: 520, cy: 206, ex: 559, ey: 312, lx: 548, ly: 206 },
     'bridge->cflp':  { sx: 461, sy: 388, cx: 650, cy: 438, ex: 809, ey: 362, lx: 645, ly: 410 },
   };
@@ -180,7 +178,7 @@ export function renderBridgeStatInferenceSVG() {
 
     <rect x="115" y="138" width="190" height="62" rx="8" fill="${C.purpleBg}" stroke="${C.purple}" stroke-width="1.5"/>
     <text x="210" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.purple}">统计推断引擎（t / χ² / Z）</text>
-    <text x="210" y="182" text-anchor="middle" font-size="10.5" fill="${C.ink}">置信区间 CI（范围） ⇄ 假设检验 p（真伪）</text>
+    <text x="210" y="182" text-anchor="middle" font-size="10.5" fill="${C.ink}">区间估计与假设检验</text>
 
     <path d="M327,100 Q320,152 308,162" fill="none" stroke="${C.purple}" stroke-width="1.8" marker-end="url(#b1-p)"/>
     <path d="M112,162 Q92,150 93,104" fill="none" stroke="${C.purple}" stroke-width="1.8" marker-end="url(#b1-p)"/>
@@ -203,7 +201,7 @@ export function renderBridgeDualitySVG() {
 
     <!-- Right: IP Duality Gap -->
     <rect x="218" y="20" width="186" height="184" rx="8" fill="${C.purpleBg}" fill-opacity="0.7" stroke="${C.purple}" stroke-width="1.2"/>
-    <text x="311" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.purple}">整数规划（强对偶失效）</text>
+    <text x="311" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.purple}">分别加上整数限制</text>
     <!-- Number line -->
     <line x1="240" y1="112" x2="384" y2="112" stroke="${C.ink}" stroke-width="1.8"/>
     <circle cx="256" cy="112" r="5.5" fill="${C.navy}"/>
@@ -228,15 +226,15 @@ export function renderBridgeReportFlowSVG() {
     <rect x="16" y="22" width="114" height="72" rx="7" fill="${C.navyBg}" stroke="${C.navy}" stroke-width="1.3"/>
     <text x="73" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.navy}">10 省市数据</text>
     <text x="73" y="64" text-anchor="middle" font-size="10" fill="${C.ink}">GDP · 人均收入</text>
-    <text x="73" y="80" text-anchor="middle" font-size="9.5" fill="${C.muted}">2023 统计公报</text>
+    <text x="73" y="80" text-anchor="middle" font-size="9.5" fill="${C.muted}">统计题 4.1</text>
 
     <rect x="154" y="22" width="114" height="72" rx="7" fill="${C.purpleBg}" stroke="${C.purple}" stroke-width="1.3"/>
-    <text x="211" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.purple}">统计验证</text>
-    <text x="211" y="64" text-anchor="middle" font-size="10" fill="${C.ink}">ANOVA p=0.018</text>
-    <text x="211" y="80" text-anchor="middle" font-size="9.5" fill="${C.muted}">OLS R²=85.9%</text>
+    <text x="211" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.purple}">换算假设</text>
+    <text x="211" y="64" text-anchor="middle" font-size="10" fill="${C.ink}">每亿元收入</text>
+    <text x="211" y="80" text-anchor="middle" font-size="9.5" fill="${C.muted}">对应 80 吨货</text>
 
     <rect x="292" y="22" width="112" height="72" rx="7" fill="${C.amberBg}" stroke="${C.amber}" stroke-width="1.3"/>
-    <text x="348" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.amber}">需求预测 Dⱼ</text>
+    <text x="348" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.amber}">情景货量 Dⱼ</text>
     <text x="348" y="64" text-anchor="middle" font-size="10" fill="${C.ink}">2,047.3 万吨/年</text>
     <text x="348" y="80" text-anchor="middle" font-size="9.5" fill="${C.muted}">粤苏浙占 58.3%</text>
 
@@ -247,7 +245,7 @@ export function renderBridgeReportFlowSVG() {
     <rect x="26" y="132" width="368" height="70" rx="8" fill="${C.greenBg}" stroke="${C.green}" stroke-width="1.5"/>
     <text x="210" y="155" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.green}">5 枢纽 × 10 省市 CFLP 混合整数规划（MILP）</text>
     <text x="210" y="175" text-anchor="middle" font-size="11" fill="${C.ink}">基准：京沪穗汉 4 枢纽（7.96 亿 · 244.8 km）</text>
-    <text x="210" y="192" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.purple}">需求 +15% → 启用重庆第 5 枢纽（平均运距 −12.6%）</text>
+    <text x="210" y="192" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.purple}">半径 1,500 km：货量增长约 2.35% 时四站与五站成本相同</text>
   </svg>`;
 }
 
@@ -258,8 +256,8 @@ export function renderProbStat11SVG() {
   const levels = [
     { y: 158, w: 390, col: '#e7eef6', bd: C.navy,   lbl: '定类 Nominal',   ex: '性别（男/女）',             ops: '仅计数 / 众数' },
     { y: 114, w: 330, col: '#edf4f0', bd: C.green,  lbl: '定序 Ordinal',   ex: '五级文字满意度',             ops: '+ 排序 / 中位数' },
-    { y: 70,  w: 270, col: '#fdf3e3', bd: C.amber,  lbl: '定距 Interval',  ex: '0–10 打分满意度',            ops: '+ 加减 / 均值标准差' },
-    { y: 26,  w: 210, col: '#f3e9f5', bd: C.purple, lbl: '定比 Ratio',     ex: '年龄 · 汽车产量（绝对零点）', ops: '+ 乘除倍数运算' },
+    { y: 70,  w: 270, col: '#fdf3e3', bd: C.amber,  lbl: '定距 Interval',  ex: '等距假设下的评分', ops: '+ 加减 / 均值标准差' },
+    { y: 26,  w: 210, col: '#f3e9f5', bd: C.purple, lbl: '定比 Ratio',     ex: '年龄 · 汽车产量', ops: '+ 乘除倍数运算' },
   ];
   return `<svg viewBox="0 0 430 206" class="lab-svg" role="img" aria-label="题 1.1 四级数据计量尺度信息阶梯图">
     <rect width="430" height="206" fill="#fcfcf8" rx="6"/>
@@ -317,6 +315,6 @@ export function renderProbStat32SVG() {
     <line x1="${sx(0.7765)}" y1="110" x2="${sx(0.8635)}" y2="110" stroke="${C.purple}" stroke-width="6" stroke-linecap="round"/>
     <circle cx="${sx(0.82)}" cy="110" r="5.5" fill="${C.purple}" stroke="#fff" stroke-width="1.5"/>
     <text x="${sx(0.70)}" y="95" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.purple}">(2) n=300, 95% CI: [77.7%, 86.4%]（宽 8.7%）</text>
-    <text x="218" y="182" text-anchor="middle" font-size="10" fill="${C.ink}">样本量增至 6.8 倍 + 95% 置信度 → 估计精度提升 4.5 倍</text>
+    <text x="218" y="182" text-anchor="middle" font-size="10" fill="${C.ink}">区间宽度同时受样本比例、样本量和置信水平影响</text>
   </svg>`;
 }

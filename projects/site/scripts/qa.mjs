@@ -112,8 +112,14 @@ try {
       assert.match(await page.$eval('#concept-inspector', el => el.textContent), /影子价格/);
       await page.screenshot({ path: path.join(screenshots, 'quant-analysis-concept.png'), fullPage: false });
       assert.match(await page.$eval('#cflp-readout', el => el.textContent), /北京 · 上海 · 广州 · 武汉/);
+      await page.click('[data-cflp-preset="1.0,900"]');
+      assert.match(await page.$eval('#cflp-insight', el => el.textContent), /四站方案均不可行/);
       await page.click('[data-cflp-preset="1.15,1500"]');
       assert.match(await page.$eval('#cflp-readout', el => el.textContent), /重庆/);
+      assert.match(await page.$eval('#cflp-insight', el => el.textContent), /482\.09.*16\.03%/);
+      await page.click('[data-opt-tab="o2"]');
+      await page.click('[data-o2-c3="90"]');
+      assert.match(await page.$eval('#o2-insight', el => el.textContent), /多个最优方案/);
       await page.click('[data-opt-tab="o3"]');
       await page.click('#o3-final');
       assert.match(await page.$eval('#o3-step-label', el => el.textContent), /v = 25/);

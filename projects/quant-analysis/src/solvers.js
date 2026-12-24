@@ -114,17 +114,19 @@ export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat
   );
 
   let best = null;
+  const byCount = {};
   const totalDemand = D.reduce((a, b) => a + b, 0);
 
   for (let mask = 1; mask < (1 << m); mask++) {
     const y = Array.from({ length: m }, (_, i) => (mask >> i) & 1);
     const supply = y.map((open, i) => (open ? U_hub[i] : 0));
     const fixedCost = y.reduce((acc, open, i) => acc + open * F_hub[i], 0);
-    if (best && fixedCost >= best.totalCost) continue;
+    const count = y.reduce((sum, open) => sum + open, 0);
+    if (byCount[count] && fixedCost >= byCount[count].totalCost) continue;
     const sub = solveTransportMinCost(supply, D, costMat, allowedMat);
     if (!sub) continue;
     const totalCost = fixedCost + sub.varCost;
-    if (!best || totalCost < best.totalCost - 1e-6) {
+    if (!byCount[count] || totalCost < byCount[count].totalCost - 1e-6) {
       let weightedDist = 0;
       const loads = new Array(m).fill(0);
       for (let i = 0; i < m; i++) {
@@ -133,7 +135,7 @@ export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat
           weightedDist += sub.x[i][j] * dist_mat[i][j];
         }
       }
-      best = {
+      byCount[count] = {
         feasible: true,
         y,
         selectedHubs: hubs.filter((_, i) => y[i] === 1),
@@ -146,11 +148,12 @@ export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat
         avgDistKm: totalDemand > 0 ? weightedDist / totalDemand : 0,
         totalDemand,
       };
+      if (!best || totalCost < best.totalCost - 1e-6) best = byCount[count];
     }
   }
 
   if (!best) return { feasible: false, totalDemand };
-  return best;
+  return { ...best, byCount };
 }
 
 // ---------------------------------------------------------------------------

@@ -103,7 +103,7 @@ function setupCFLPSandbox() {
     const scale = parseFloat(scaleEl.value);
     const radius = parseFloat(radiusEl.value);
     const sol = solveCFLP(cfg, scale, radius);
-    const pct = Math.round(scale * 100);
+    const pct = Number((scale * 100).toFixed(2));
     $('#cflp-scale-val').textContent = `${pct}%（${sol.totalDemand.toFixed(1)} 万吨/年）`;
     $('#cflp-radius-val').textContent = `${radius.toLocaleString()} km`;
 
@@ -120,7 +120,7 @@ function setupCFLPSandbox() {
       return;
     }
 
-    const hasCQ = sol.selectedHubs.includes('重庆');
+    const { 4: four, 5: five } = sol.byCount;
     $('#cflp-readout').innerHTML = `
       <div class="readout-cell"><span class="readout-k">入选枢纽 (${sol.selectedHubs.length} 座)</span><span class="readout-v accent">${esc(sol.selectedHubs.join(' · '))}</span></div>
       <div class="readout-cell"><span class="readout-k">年度总成本</span><span class="readout-v">${(sol.totalCost / 10000).toFixed(3)} 亿元</span></div>
@@ -133,11 +133,12 @@ function setupCFLPSandbox() {
     $('#cflp-bars').innerHTML = cfg.hubs.map((hub, i) => {
       const open = sol.y[i] === 1;
       const pctUse = open ? (sol.utilization[i] * 100) : 0;
-      const col = !open ? '#cbd5e1' : (pctUse > 98 ? '#b42318' : (hub === '重庆' ? '#660874' : '#235c45'));
+      const full = pctUse >= 100 - 1e-7;
+      const col = !open ? '#cbd5e1' : (full ? '#b42318' : (hub === '重庆' ? '#660874' : '#235c45'));
       return `
         <div>
           <div class="hub-bar-head">
-            <span><strong>${esc(hub)}</strong> ${open ? (pctUse > 98 ? '· 满载瓶颈' : '· 启用') : '· 暂缓'}</span>
+            <span><strong>${esc(hub)}</strong> ${open ? (full ? '· 满载' : '· 启用') : '· 暂缓'}</span>
             <span class="num">${sol.loads[i].toFixed(1)} / ${cfg.U_hub[i]} 万吨 (${pctUse.toFixed(1)}%)</span>
           </div>
           <div class="hub-track"><div class="hub-fill" style="width:${Math.min(100, pctUse).toFixed(1)}%;background:${col}"></div></div>
@@ -145,9 +146,15 @@ function setupCFLPSandbox() {
       `;
     }).join('');
 
-    $('#cflp-insight').innerHTML = hasCQ
-      ? `<strong>第 5 枢纽跃迁：</strong>需求 ${pct}% 触发启用<strong>重庆枢纽</strong>，平均干线运距降至 <strong>${sol.avgDistKm.toFixed(1)} km</strong>。`
-      : `<strong>四枢纽最优：</strong>暂缓重庆节省 3,900 万元/年（基准 LP 整性间隙 15.0%）；将滑块推至 <strong>115%</strong> 可见跃迁。`;
+    if (!four) {
+      $('#cflp-insight').textContent = `当前半径 ${radius} km，四站方案均不可行。武汉至重庆为 925.2 km，重庆订单须在当地处理。`;
+    } else {
+      const delta = five.totalCost - four.totalCost;
+      const change = (1 - five.avgDistKm / four.avgDistKm) * 100;
+      const result = Math.abs(delta) < 0.005 ? '两方案年成本相差不到 0.01 万元'
+        : `${delta < 0 ? '五站' : '四站'}每年少花 ${Math.abs(delta).toFixed(2)} 万元`;
+      $('#cflp-insight').innerHTML = `<strong>相同货量下，${result}。</strong>从最佳四站改到五站，平均运距由 ${four.avgDistKm.toFixed(2)} 降至 ${five.avgDistKm.toFixed(2)} km，缩短 ${change.toFixed(2)}%。`;
+    }
   }
 
   scaleEl.addEventListener('input', update);
@@ -159,21 +166,20 @@ function setupCFLPSandbox() {
     });
   });
 
-  const rows = cfg.sensitivity.filter(s => s.radius === 1100 || s.radius === 1500);
+  const rows = DATA.report.comparison.scenarios;
   $('#report-table-wrap').innerHTML = `
     <table class="academic">
-      <caption>表 3-1  需求 × 半径典型情景 MILP 最优解对照</caption>
-      <thead><tr><th>需求情景</th><th class="num">半径</th><th>最优枢纽组合</th><th class="num">固定费(万)</th><th class="num">变动费(万)</th><th class="num">总成本(万)</th><th class="num">平均运距(km)</th></tr></thead>
+      <caption>半径 1,500 km 时，相同货量下的年成本（万元）与平均运距（km）</caption>
+      <thead><tr><th>货量增长</th><th class="num">最佳四站</th><th class="num">五站</th><th class="num">五站减四站</th><th class="num">四站均距</th><th class="num">五站均距</th></tr></thead>
       <tbody>
         ${rows.map(s => `
           <tr>
-            <td>${Math.round(s.scale * 100)}%</td>
-            <td class="num">${s.radius} km</td>
-            <td><strong>${esc(s.hubs)}</strong> (${s.n_hubs}座)</td>
-            <td class="num">${s.fixed.toLocaleString()}</td>
-            <td class="num">${s.var.toLocaleString()}</td>
-            <td class="num"><strong>${s.total.toLocaleString()}</strong></td>
-            <td class="num">${s.avg_dist_km.toFixed(1)}</td>
+            <td>${Math.abs(s.delta) < 1e-6 ? '持平点 ≈ 2.35%' : `${Math.round(s.growth * 100)}%`}</td>
+            <td class="num">${s.four.total.toFixed(2)}</td>
+            <td class="num">${s.five.total.toFixed(2)}</td>
+            <td class="num"><strong>${s.delta.toFixed(2)}</strong></td>
+            <td class="num">${s.four.km.toFixed(2)}</td>
+            <td class="num">${s.five.km.toFixed(2)}</td>
           </tr>
         `).join('')}
       </tbody>
@@ -229,7 +235,9 @@ function setupOptimizationLabs() {
       <div class="readout-cell"><span class="readout-k">零件 C</span><span class="readout-v ${entered ? 'accent' : ''}">${sol.x[2].toFixed(0)} 件</span></div>
       <div class="readout-cell"><span class="readout-k">周最大利润</span><span class="readout-v good">${sol.z.toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 元</span></div>
     `;
-    $('#o2-insight').innerHTML = entered
+    $('#o2-insight').innerHTML = c3 === 90
+      ? '<strong>有多个最优方案。</strong>每增加 1 件 C，少做 A、B 各 1 件，工时不变。C 做 0 至 480 件，周利润都是 62,400 元。上表只列其中一种。'
+      : entered
       ? `<strong>C 入基：</strong>c₃ = ${c3} &gt; 90 元机会成本，最优基切换，利润升至 ${sol.z.toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 元。`
       : `<strong>C 停产（检验数 ${(c3 - 90).toFixed(0)}）：</strong>影子价格 14/12 元/分 → 1 件 C 机会成本 = 90 元。`;
   }
@@ -247,7 +255,7 @@ function setupOptimizationLabs() {
     $('#o3-prev').disabled = mfIdx === 0;
     $('#o3-next').disabled = isFinal;
     const rowsHtml = mf.snapshots.map((s, idx) => {
-      const pText = idx === 0 ? '初始可行流 f⁽⁰⁾' : s.path.map(seg => `${seg.from}→${seg.to}`).join(' → ');
+      const pText = idx === 0 ? '初始可行流' : [s.path[0].from, ...s.path.map(seg => seg.to)].join(' → ');
       const activeStyle = idx === mfIdx ? 'style="background:#f3e9f5;font-weight:700;color:#660874"' : '';
       return `<tr ${activeStyle}><td>步 ${idx}</td><td>${esc(pText)}</td><td class="num">${idx === 0 ? '—' : '+' + s.delta}</td><td class="num">${s.total}</td></tr>`;
     }).join('');
@@ -402,7 +410,7 @@ function setupStatisticsLabs() {
           `).join('')}
         </tbody>
       </table>
-      <div class="insight-box"><strong>交互显著 (F = 3.32, p = 0.016)：</strong>小区与写字楼在 2 家同行处出现集聚峰值，郊区无集聚效应。</div>
+      <div class="insight-box"><strong>交互项 p = 0.016。</strong>比较 2 家与 1 家竞争者两档，小区、写字楼和郊区分别相差 16.67、16.00、6.33 万元。不能据此推断因果。</div>
     `;
   }
   $$('[data-s4-loc]').forEach(b => b.addEventListener('click', () => renderS4(Number(b.dataset.s4Loc))));
