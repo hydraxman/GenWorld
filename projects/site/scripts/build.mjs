@@ -3,7 +3,8 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildKnowledgePages } from '../../knowledge-tower/scripts/build-pages.mjs';
-import { scenes } from '../src/scenes.js';
+import { buildMarsLab } from '../../mars-lab/build.mjs';
+import { destinations, scenes } from '../src/scenes.js';
 import {verifyPackedQingming} from '../../tsinghua-campus/scripts/pack-qingming.mjs';
 
 const site = path.resolve(import.meta.dirname, '..');
@@ -22,13 +23,18 @@ export async function buildSite() {
   await verifyPackedQingming();
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  const cards = scenes.map(scene => `<a class="scene-card ${scene.id}" href="${sceneHref(scene)}">
+  const cards = scenes.map(scene => {
+    const card = `<a class="scene-card ${scene.id}" href="${sceneHref(scene)}">
     <div class="card-art" data-number="${scene.number}" aria-hidden="true"><div class="mini-model"></div></div>
     <div class="card-copy"><span class="card-category">${scene.category}</span>
     <div class="card-heading"><h3>${scene.title}</h3><span aria-hidden="true">↗</span></div>
     <span class="card-english">${scene.english}</span><p class="card-description">${scene.description}</p>
-    <span class="card-detail">${scene.detail}</span></div></a>`).join('\n');
-  const links = scenes.map(scene =>
+    <span class="card-detail">${scene.detail}</span></div></a>`;
+    if (!scene.alternate) return card;
+    return `<div class="edition-pair">${card}
+      <a class="edition-link" href="${sceneHref(scene.alternate)}" aria-label="${scene.title} · ${scene.alternate.title}">${scene.alternate.title} <span aria-hidden="true">↗</span></a></div>`;
+  }).join('\n');
+  const links = destinations.map(scene =>
     `<a data-scene="${scene.id}" href="${sceneHref(scene)}">${scene.title}</a>`).join('');
   for (const file of ['index.html', 'scene.html']) {
     const html = (await readFile(path.join(site, file), 'utf8'))
@@ -68,6 +74,7 @@ export async function buildSite() {
     ['projects/microduck/index.html', 'scenes/microduck/index.html'],
     ['projects/mars-lab/index.html', 'scenes/mars-lab/index.html'],
   ]) await copy(path.join(repository, source), path.join(output, destination));
+  await buildMarsLab(path.join(output, 'scenes', 'mars-lab', 'v2'));
   for (const file of ['transfer/index.html', 'transfer-math.js', 'zhurong.js', 'icenter-rover.js',
     'knowledge/index.html', 'knowledge/knowledge.css', 'knowledge/knowledge.js',
     ...['course','hardware','running-gear','platform','sampler','gravel-scoop','links','lesson'].map(name=>`knowledge/${name}.js`),

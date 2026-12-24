@@ -15,7 +15,7 @@
 | [庭院建筑](projects/courtyard/) | 建筑查看器与分层构造示意 |
 | [风向印刷所](projects/wind-print/) | p5.js 风场文字、叶片生长与海报导出 |
 | [火星探测展区](projects/mars-rover/) | 实拍参照的祝融号、NASA 火星车巡航与拆解，以及可改变发射相位的地火霍曼转移实验 |
-| [一人清华火星 Agent 造车团](projects/mars-lab/) | AgentKnight 一人实验室多智能体火星车研制推演，[独立打开](https://hydraxman.github.io/GenWorld/scenes/mars-lab/)后自动播放 |
+| [一人清华火星 Agent 造车团](projects/mars-lab/) | 多智能体研制推演：[V1 原版](https://hydraxman.github.io/GenWorld/scenes/mars-lab/) · [V2 清晨接力](https://hydraxman.github.io/GenWorld/scenes/mars-lab/v2/) · [从定时任务开始看](https://hydraxman.github.io/GenWorld/scenes/mars-lab/v2/#morning) |
 | [Logo 视觉研究](projects/kaiwu-logo/README.md) | 徽章、粒子、光照与校园镜头实验 |
 | [清华园导览](projects/tsinghua-tour/README.md) | 地图、景点与旁白组成的视频制作工具 |
 | [盘锦地图导览](projects/panjin-map-tour/README.md) | 道路锚点、路线与确定性镜头 |
@@ -41,6 +41,8 @@ npm run build
 根命令覆盖共享建筑项目和知识学院，不代替每个独立项目的验证。Windows 上运行 Python 测试时请启用 UTF-8。
 
 `npm run build:pages` 生成带导航的静态预览站点，`npm run test:pages` 检查发布内容。Pages 从 `gh-pages` 分支发布，主分支相关文件更新后自动构建；只打包精选场景及必要的许可素材，不发布参考照片或视频制作素材。
+
+火星造车团原版保留为独立页面。V2 构建时复用原版内嵌的模型画面、角色、字体与配乐，生成 `output/pages/scenes/mars-lab/v2/index.html`，可单文件离线打开。两版均为教学推演，不创建定时任务或控制设备。
 
 舜德楼统一从“清华园”中的快捷视角或建筑目录访问，不再设置重复的首页场景卡片；独立 `projects/shunde` 原模型与制作工程继续保留，校园直接复用其建筑与程序材质。
 

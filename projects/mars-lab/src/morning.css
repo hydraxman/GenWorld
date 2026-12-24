@@ -1,0 +1,20 @@
+@font-face{font-family:Morning;src:url("@@GLYPHS") format("woff");font-weight:900;font-display:swap}
+:root{--font:Orbit,Morning,"Microsoft YaHei",sans-serif}
+#line[data-layout=dawn],#line[data-layout=measure]{font-size:min(3.7cqw,5.6rem);top:39%}
+#line[data-layout=workshop]{font-size:min(3.42cqw,5.6rem);top:26%}
+#handoff{position:absolute;top:53%;left:var(--inset);display:flex;gap:1cqw;align-items:center;line-height:1.45;color:var(--mint);text-shadow:0 3px 12px #030612aa}
+#handoff b{font-size:1.42cqw;font-weight:650}
+#handoff span{font-size:1.26cqw;color:var(--fg);font-variant-numeric:tabular-nums}
+#handoff div span{display:block;margin-top:.38cqw}
+#handoff svg,#folio small svg{width:2.85cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#handoff .layers{width:1.85cqw;stroke:none;margin-right:-.36cqw}
+#line[data-layout=course]+#handoff{top:54.5%}
+#line[data-layout=workshop]+#handoff{top:37.6%}
+#line[data-layout=measure]+#handoff{top:54%}
+#line[data-layout=finding]~#folio{left:auto;right:var(--inset)}
+#folio small{display:flex;align-items:center;gap:.5cqw;color:#c6d2e0;font-size:1.1cqw;font-weight:400;letter-spacing:.04em}
+#folio small svg{width:1.3cqw;height:1.3cqw;color:var(--mint)}
+#replayMorning{color:var(--mint)}
+@media(max-height:780px) and (min-width:1000px){
+  #course .command p{font-size:14px}
+}

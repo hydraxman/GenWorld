@@ -1,6 +1,6 @@
-import { scenes } from './scenes.js';
+import { destinations } from './scenes.js';
 
-const scene = scenes.find(item => item.id === new URLSearchParams(location.search).get('scene'));
+const scene = destinations.find(item => item.id === new URLSearchParams(location.search).get('scene'));
 const status = document.getElementById('preview-status');
 if (!scene) {
   document.title = '未找到场景 · GenWorld';

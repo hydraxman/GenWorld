@@ -1,6 +1,7 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, access } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { buildSite, output, publishedCampusChunks } from '../scripts/build.mjs';
 import { scenes } from '../src/scenes.js';
@@ -42,7 +43,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
       'models/mer_spirit_opportunity.glb', 'vendor/three-bundle.js',
       'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'].map(file => `scenes/mars-rover/${file}`),
     'scenes/microduck/index.html',
-    'scenes/mars-lab/index.html',
+    'scenes/mars-lab/index.html', 'scenes/mars-lab/v2/index.html',
   ].sort();
   assert.equal(publishedCampusChunks.length, 2, 'Only the deferred exporter and shared runtime are separate chunks');
   for (const file of publishedCampusChunks) assert.match(file, /^scenes\/campus\/assets\/chunks\/(?:chunk|GLTFExporter)-[A-Z0-9]{8}\.js$/);
@@ -68,10 +69,31 @@ test('every entry opens a distinct route under the repository subpath', async ()
   assert.match(await read('scenes/campus/index.html'), /id="view-shunde"/);
 });
 
-test('publishes the self-contained Mars lab without modifying its presentation or embedded media', async () => {
+test('keeps the original Mars lab byte-identical and offers both editions from the same catalog entry', async () => {
   const original = await readFile(path.resolve(import.meta.dirname, '../../mars-lab/index.html'));
   const published = await readFile(path.join(output, 'scenes/mars-lab/index.html'));
   assert.ok(published.equals(original));
+  assert.equal(createHash('sha256').update(published).digest('hex'),
+    '8baad3e5730fe12b18db7a162973bdbd6fade9f3fd29fa7d74bab323188e6c46');
+  assert.match(await read('index.html'), /class="edition-link" href="scenes\/mars-lab\/v2\/"/);
+  assert.match(await read('scene.html'), /data-scene="mars-lab-v2" href="scenes\/mars-lab\/v2\/"/);
+});
+
+test('the morning cut shares all original media and is independently playable offline', async () => {
+  const original = await read('scenes/mars-lab/index.html');
+  const v2 = await read('scenes/mars-lab/v2/index.html');
+  const media = html => JSON.parse(html.match(/const ASSETS=(\{.+\});\n/)[1]);
+  const source = media(original), next = media(v2);
+  for (const [key, value] of Object.entries(source)) {
+    assert.ok(next[key] === value, `Missing shared asset ${key}`);
+  }
+  assert.ok(next.chimes.startsWith('data:audio/mpeg;') && next.dorm.startsWith('data:image/webp;'));
+  assert.ok(!v2.includes('东墙') && !v2.includes('@@'));
+  const markup = v2.split('<script')[0];
+  for (const [, url] of markup.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.ok(url.startsWith('data:'), 'V2 must not depend on another page or on a CDN');
+  }
+  assert.ok(markup.includes('Copyright 2014-2021 Adobe') && markup.includes('SIL OPEN FONT LICENSE'));
 });
 
 test('all local links and scripts in published HTML resolve', async () => {

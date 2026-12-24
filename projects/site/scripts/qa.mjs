@@ -7,6 +7,7 @@ import { output } from './build.mjs';
 import { scenes } from '../src/scenes.js';
 import { checkWindPrint } from '../../wind-print/scripts/browser-check.mjs';
 import { checkKnowledgeAtlas } from '../../knowledge-atlas/scripts/browser-check.mjs';
+import { checkMorning } from '../../mars-lab/scripts/browser-check.mjs';
 import { checkCampusInspection, checkCampusExpansion, checkCampusZijing, checkCampusArchitecture, checkCampusPhotoAppearances, checkCampusLandscape } from '../../tsinghua-campus/scripts/browser-check.mjs';
 
 const screenshots = path.resolve(import.meta.dirname, '..', 'qa');
@@ -44,8 +45,11 @@ try {
   await mkdir(screenshots, { recursive: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = process.env.PAGES_URL ?? `http://127.0.0.1:${server.address().port}/GenWorld/`;
+  const angle = process.env.CAMPUS_QA_ANGLE || 'swiftshader';
   browser = await puppeteer.launch({ executablePath, headless: true, protocolTimeout: 180000,
-    args: ['--enable-webgl', '--use-gl=angle', `--use-angle=${process.env.CAMPUS_QA_ANGLE || 'swiftshader'}`,
+    args: ['--enable-webgl', '--use-gl=angle', `--use-angle=${angle}`,
+      // Keep full-frame canvas copies out of SwiftShader's WebGL queue during capture.
+      ...(angle === 'swiftshader' ? ['--disable-accelerated-2d-canvas'] : []),
       '--enable-unsafe-swiftshader', '--no-proxy-server', '--disable-quic'] });
   const page = await browser.newPage();
   page.setDefaultTimeout(120000);
@@ -59,13 +63,23 @@ try {
   assert.equal((await page.goto(base, { waitUntil: 'networkidle0' })).status(), 200);
   assert.equal(await page.$$eval('.scene-card', cards => cards.length), scenes.length);
   await page.screenshot({ path: path.join(screenshots, 'home-desktop.png'), fullPage: true });
-  for (const width of [390, 320]) {
+  for (const width of [411, 390, 320]) {
     await page.setViewport({ width, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Homepage overflows at ${width}px`);
+    assert.ok(await page.evaluate(() => {
+      const card = document.querySelector('.edition-pair').getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(document.querySelector('.edition-pair .card-detail'));
+      const first = label.getBoundingClientRect();
+      const second = document.querySelector('.edition-link').getBoundingClientRect();
+      return second.left >= card.left && second.right <= card.right && second.bottom <= card.bottom
+        && (first.right <= second.left || first.bottom <= second.top);
+    }), `Mars lab links must fit side by side or stack at ${width}px`);
   }
   await page.screenshot({ path: path.join(screenshots, 'home-mobile.png'), fullPage: true });
   await page.setViewport({ width: 1440, height: 1000 });
-  const selected = process.env.PAGES_SCENE ? scenes.filter(scene => scene.id === process.env.PAGES_SCENE) : scenes;
+  const selected = process.env.PAGES_SCENE
+    ? scenes.filter(scene => scene.id === process.env.PAGES_SCENE || scene.alternate?.id === process.env.PAGES_SCENE) : scenes;
   assert.ok(selected.length, 'PAGES_SCENE must identify a registered scene');
   for (const scene of selected) {
     if (scene.id === 'mars-lab') {
@@ -86,6 +100,7 @@ try {
       await page.goto(new URL(`scene.html?scene=${scene.id}`, base).href, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body.showing #theater[data-shot] #picture');
       assert.equal(page.url(), new URL(scene.source, base).href);
+      await checkMorning({ page, base, edition: scene.alternate, screenshots });
       continue;
     }
     await page.goto(new URL(`scene.html?scene=${scene.id}`, base).href, { waitUntil: 'networkidle0' });

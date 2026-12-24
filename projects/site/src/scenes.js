@@ -43,8 +43,11 @@ export const scenes = [
   },
   {
     id: 'mars-lab', title: '一人清华火星 Agent 造车团', english: 'AGENTKNIGHT · ONE-PERSON MARS LAB',
-    category: 'AgentKnight × 多智能体', description: '一个人指挥 AgentKnight 六支骑兵队，在 100 小时内并行推进设计、电路、制造与数字孪生，把一辆会自主做科研的火星车送到清华园发射场。',
-    detail: 'AgentKnight 骑兵编队 · 十阶段并行 · 自主观测',
+    category: 'AgentKnight × 多智能体', description: '一个人，六支智能体小队，十个阶段。日落前只够再拍一张，火星车会选哪片岩层？',
+    detail: 'V1 · 原版',
     source: 'scenes/mars-lab/', number: '08', standalone: true,
+    alternate: { id: 'mars-lab-v2', title: 'V2 · 清晨接力', source: 'scenes/mars-lab/v2/', standalone: true },
   },
 ];
+
+export const destinations = scenes.flatMap(scene => scene.alternate ? [scene, scene.alternate] : [scene]);

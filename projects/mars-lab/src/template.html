@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d15">
+<title>一人清华火星 Agent 造车团 · V2 清晨接力 · AgentKnight</title>
+<link rel="icon" href="@@MARK">
+<style>@@CSS</style>
+</head>
+<body class="showing">
+<img src="@@SKY" id="universe" alt="">
+<div id="theater" role="region" aria-label="一人清华火星 Agent 造车团 · V2 清晨接力 · AgentKnight 概念推演">
+  <div class="frame">
+    <canvas id="picture" width="1600" height="900" aria-hidden="true"></canvas>
+    <h1 id="line" data-layout="cover">一人清华火星<br><span>Agent</span> 造车团</h1>
+    <div id="handoff" hidden></div>
+    <div id="folio" hidden></div>
+    <div id="signature" class="brand"><img src="@@MARK" alt=""><b>AgentKnight</b><span>一人实验室 · V2</span></div>
+  </div>
+</div>
+<header>
+  <button class="brand" data-go="0" aria-label="任务首页"><img src="@@MARK" alt=""><b>AgentKnight</b><span>一人实验室</span></button>
+  <nav aria-label="任务章节"></nav>
+  <div class="utility">
+    <button id="resumeShow" class="mode" aria-keyshortcuts="E"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>自动播放</button>
+    <button id="pauseShow" aria-label="暂停" aria-keyshortcuts="Space" title="暂停"></button>
+    <button id="sound" aria-pressed="false" title="开启配乐" aria-label="开启配乐" aria-keyshortcuts="M"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="silent" d="m16 9 6 6m0-6-6 6"/><path class="audible" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
+    <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+    <button id="info" title="任务说明与来源" aria-label="任务说明与来源"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg></button>
+    <button id="explore" class="mode" aria-keyshortcuts="E"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 16 2-6 6-2-2 6z"/></svg>自由探索</button>
+  </div>
+</header>
+<div id="playNotice" role="status" hidden></div>
+<main>
+  <section id="orbit">
+    <div class="skybox">
+      <div class="aura"></div><img class="mars" id="heroMars" alt="">
+      <div class="earth"><img id="heroEarth" alt=""><span>地球 <i>EARTH</i></span></div>
+      <svg class="flight" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-200 620Q320 400 1060 640" class="faint"/>
+        <path d="M258 766C790 230 882 156 1150 128" class="faint"/>
+        <path id="arc" d="M175 511 C218 111 670 03 786 252" class="route"/>
+        <path id="traveled"/>
+      </svg>
+      <span class="pin"><b>火星 <i>MARS</i></b></span>
+      <svg id="probe" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><pattern id="cell" width="5" height="8" patternUnits="userSpaceOnUse"><rect width="5" height="8" stroke="#94b9d6" stroke-width=".6" fill="#264261"/></pattern></defs>
+        <g stroke="#f4ddbb" stroke-width="1"><path d="M50 25V75M35 49H23M72 51h12"/><path fill="url(#cell)" d="M39 2h22v33H39zM39 65h22v33H39z"/><path fill="#d98b44" d="M34 40h21l10 9-9 10H34z"/><path fill="#fff" d="M33 37h9v25h-9zM61 34q23 16 0 31z"/><path fill="#9a6238" d="M30 44L19 41v17l11-4z"/></g>
+      </svg>
+    </div>
+    <div class="manifest">
+      <h1>一人清华火星<br><span>Agent</span> 造车团</h1>
+      <p>我和 AgentKnight 的六支小队，<br>一起造一辆能自主观测的火星车。</p>
+      <div class="buttons"><button class="go" data-go="1">进入实验室</button><button class="link" id="plotBtn">推演轨道</button></div>
+    </div>
+    <div class="orbital" hidden>
+      <div><h2>在前方，<br>与火星相遇。</h2><p>出发时，火星领先地球 <b id="lead"></b>。约 259 天后，探测器与火星在椭圆轨道的另一端相遇。</p>
+        <div class="buttons"><button class="go" data-go="1">进入实验室</button><button class="link" id="posterBtn">返回全景</button></div>
+      </div>
+      <canvas id="chart" aria-label="日心圆轨道模型：地球、火星与探测器的同步位置"></canvas>
+    </div>
+    <div class="track">
+      <div class="trackname"><b>霍曼转移轨道</b><small>地球 — 火星 · 理想圆轨道</small></div>
+      <button id="play" class="circle" aria-label="播放转移推演"></button>
+      <div class="slider"><input id="progress" type="range" min="0" max="1000" value="390" aria-label="飞行进度"><div><span>地球出发</span><span>火星交会</span></div></div>
+      <output id="days" for="progress"></output>
+    </div>
+  </section>
+  <section id="lab" hidden>
+    <div class="intro"><h2 id="labTitle">望向火星。</h2><p id="labBody"></p><div id="devices" class="choices"></div>
+      <div class="buttons"><button id="inspect" class="go">研究祝融号</button><button class="link">召集骑兵团</button></div>
+    </div>
+    <div class="scene"><div id="labWorld" class="world"></div>
+      <div class="view-tools"></div><div id="labNote" class="modelNote"></div>
+      <button class="light" id="explode" hidden>分解结构</button>
+    </div>
+  </section>
+  <section id="fleet" hidden>
+    <div class="mast"><h2>智能体骑兵团</h2><span id="strength"></span></div>
+    <div class="fleetSpace">
+      <svg aria-hidden="true" class="links" viewBox="0 0 1000 500" preserveAspectRatio="none"></svg>
+      <div id="leftTeams" class="teams"></div>
+      <div class="core"><div class="chief"><img id="commander" alt="金冠团长"><div><b>骑兵团长</b><small>任务统筹</small></div></div>
+        <div id="fleetWorld" class="world"></div>
+        <div class="modelNote">iCenter · 采样车教学模型</div>
+      </div>
+      <div id="rightTeams" class="teams"></div>
+    </div>
+    <div class="command"><div aria-live="polite"><b id="order"></b><p id="reply"></p></div><div class="buttons"><button class="go" id="dispatch">下达任务</button><button class="link">查看研制过程</button></div></div>
+  </section>
+  <section id="course" hidden>
+    <div class="mast"><h2>造车的 100 小时</h2><span>前沿系统 · 一人实验室</span></div>
+    <div id="phaseRail" class="rail"></div>
+    <div class="chapter">
+      <div id="lesson" aria-live="polite"></div>
+      <div class="stageVisual"><div id="stageWorld" class="world"></div><div class="view-tools"></div><div id="stageTag" class="modelNote"></div></div>
+    </div>
+    <div class="command"><div><span id="hours"></span><p id="review"></p></div><div class="buttons"><button class="link" id="replayMorning" hidden>回看清晨接力</button><button id="backStage" class="circle" aria-label="上一阶段"></button><button class="go" id="nextStage"></button></div></div>
+  </section>
+  <section id="twin" hidden>
+    <div class="mast"><h2>火星地面科学站</h2><span id="stationState">Lab Space · 模拟遥测</span></div>
+    <div class="station">
+      <div class="marsDeck">
+        <div id="marsWorld" class="world"></div>
+        <div class="view-tools"></div>
+        <div class="deckLabel">数字孪生 <span>3.71 m/s² · 火星地表</span></div>
+        <div id="trials" class="choices"><button data-mode="grab">铲砂取样</button><button data-mode="chassis">越障爬坡</button><button data-mode="avoid">停车绕障</button></div>
+      </div>
+      <div class="telemetry"><div id="signals"></div><canvas id="scope" aria-label="遥测时序变化图"></canvas>
+        <div class="buttons"><button id="outage" class="light">模拟失联</button><button id="source" class="light">接入空间数据</button></div>
+        <p id="signalHint" role="status"></p>
+      </div>
+    </div>
+    <div class="command"><div><b id="finding"></b><p id="decision"></p></div><div class="buttons"><button class="light" id="trial">运行试验</button><button class="go" data-go="5">返回清华</button></div></div>
+  </section>
+  <section id="launch" hidden>
+    <div class="intro"><h2>清华园，<br>准备升空。</h2><p id="launchLine"></p>
+      <div class="angles"><label for="phase">地火相位角 <output id="angle"></output></label><input type="range" min="0" max="900" step="1" value="280" id="phase" aria-label="调整发射相位角"><div class="phasebar"><span>0°</span><button id="align" class="link">对准窗口</button><span>90°</span></div></div>
+      <div class="buttons"><button class="go" id="fire" disabled>模拟点火</button><button class="link" data-go="0">回到轨道</button></div>
+    </div>
+    <div id="site"><div id="gateWorld" class="world"></div><span class="modelNote">清华二校门 · 概念发射场景</span><div id="count" aria-live="polite"></div></div>
+  </section>
+</main>
+<footer><span id="position"></span><div id="steps"></div><div class="footend"><span>教学推演</span><button class="circle" id="prev" aria-label="上一章"></button><button class="circle" id="next" aria-label="下一章"></button></div></footer>
+<dialog id="modal"><button id="close" class="circle" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button><div id="panel"></div></dialog>
+<template id="about"><h2>清晨接力 · V2</h2>
+  <p>这是 AgentKnight「一人实验室」的多智能体概念推演。编队、定时任务、设备动作与观测均为模拟。</p>
+  <p>分层记忆是设计设想：我的原则长期保留，图纸跟着项目走，验收后临时待办就结束。影片不读写真实记忆或共享工作区。</p>
+  <p>清晨只检查已核准的工单。没有任务不预热，有任务也须现场确认安全。电价、算力报价和电网碳强度是独立的示例信号，低电价不等于低碳。合批打印减少重复预热，具体节能效果须实测。</p>
+  <p>首屏是地火航程示意。轨道推演按共面圆轨道计算，天体放大，飞行约 259 天，相邻窗口约 780 天。不是发射日历。校园发射为想象场景。</p>
+  <p>数据大屏默认演示本地回放。仅在 AI-MEM Lab Space 托管沙盒中，可手动订阅当前空间的 rover-01 数据。此页面不连接硬件，不写入数据，不执行现场动作。</p>
+  <h3>素材与模型</h3><p>课程依据：《前沿系统：一人实验室》。3D 教学重建、轨道和火星地形：GenWorld。智能体骑兵与实验室协作场景来自 AI-MEM 前沿系统实验室。祝融号是设计参考；教学样车采用 iCenter G37 底盘。双目观测桅杆、天线与太阳翼是为故事增设的科研构型。</p>
+  <p>地球：NASA Goddard Blue Marble · Reto Stöckli、Robert Simmon。火星：NASA Ames / USGS Viking MDIM 2.1。星空：WISE / NASA / JPL-Caltech / UCLA。光照、尺度与色彩经艺术处理。模型材质源自 NASA JPL 的 MER 与 Perseverance 教学资源。校园为清华二校门示意模型。配乐：《回弹》。</p>
+  <details><summary>许可与署名</summary><pre>@@LICENSE</pre></details>
+</template>
+<script type="module">@@APP</script></body></html>
