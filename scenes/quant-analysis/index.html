@@ -36,8 +36,8 @@
     <section class="hero-visual" id="overview">
       <div class="hero-bar">
         <div>
-          <h1>用图看透定量分析：<em>统计推断 ⇄ 运筹优化</em></h1>
-          <p class="lead">清华 MEM《工程管理中的定量分析方法》（2026 Fall）开源可视化空间 · 12 节点概念总图、8 组实时交互沙盒、21 题题题有图与全部 CSV/Python 源码（已隐去个人姓名、学号与教师信息）。</p>
+          <h1>定量分析：<em>统计推断与运筹优化</em></h1>
+          <p class="lead">清华 MEM《工程管理中的定量分析方法》2026 秋季学习笔记。选一个概念，看它如何用于 21 道练习和重庆分拨站的选址分析。</p>
         </div>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#report">物流枢纽选址沙盒</a>
@@ -75,7 +75,7 @@
         </figure>
         <figure class="bridge-card">
           <div id="bridge-report-svg"></div>
-          <figcaption><strong>概念联系 3 · 报告闭环数据流</strong>（10 省市统计验证 → 需求 Dⱼ → CFLP 枢纽跃迁）</figcaption>
+          <figcaption><strong>概念联系 3 · 从收入到模拟货量</strong>（换算系数是情景假设）</figcaption>
         </figure>
       </div>
     </section>
@@ -83,31 +83,33 @@
     <!-- Section 02: Interactive Course Report Sandbox -->
     <section class="band" id="report" aria-labelledby="report-heading">
       <div class="section-head">
-        <h2 id="report-heading">课程报告交互沙盒：省市消费潜力 → 区域智能物流枢纽选址</h2>
-        <p>拖动需求增长与最大服务半径，实时重算 31 种枢纽组合的精确 MILP 最优解，直观查看 +15% 触发重庆第 5 枢纽启用、平均干线运距直降 12.6% 的结构跃迁。</p>
+        <h2 id="report-heading">重庆的货从武汉发，还是在本地建站？</h2>
+        <p>用统计题 4.1 的十地区收入总额，每亿元假设折算 80 吨货。运距、产能和费用均为算例设定。半径为 1,500 km 时，重庆年货量约 98.91 万吨，两方案成本相同，相当于基准货量增长约 2.35%。</p>
       </div>
 
       <div class="workbench" id="cflp-workbench">
         <div class="workbench-head">
           <div>
-            <h3>5 枢纽 × 10 省市 CFLP 选址与干线流向沙盒</h3>
-            <p class="workbench-sub">前端精确最小费用流求解 · 与 Python SciPy HiGHS 零误差一致</p>
+            <h3>五个候选站，十个需求地</h3>
+            <p class="workbench-sub">比较 31 种非空组合。试着把货量从 102% 调至 103%，或将半径缩至 900 km。</p>
           </div>
           <div class="preset-row" role="group" aria-label="快捷情景">
             <button type="button" class="btn btn-sm" data-cflp-preset="1.0,1500">基准 (100%)</button>
-            <button type="button" class="btn btn-sm" data-cflp-preset="1.15,1500">中期跃迁 (+15%)</button>
-            <button type="button" class="btn btn-sm" data-cflp-preset="1.30,1500">远期扩容 (+30%)</button>
-            <button type="button" class="btn btn-sm" data-cflp-preset="1.0,1100">次日达 (1100 km)</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.02,1500">增长 2%</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.03,1500">增长 3%</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.15,1500">增长 15%</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.30,1500">增长 30%</button>
+            <button type="button" class="btn btn-sm" data-cflp-preset="1.0,900">基准 · 900 km</button>
           </div>
         </div>
 
         <div class="control-bar">
           <label class="control-group">
             <span class="control-label">
-              <span>区域需求增长系数</span>
+              <span>相对基准货量</span>
               <span class="slider-readout" id="cflp-scale-val">100%</span>
             </span>
-            <input id="cflp-scale" type="range" min="0.80" max="1.40" step="0.05" value="1.00">
+            <input id="cflp-scale" type="range" min="0.80" max="1.40" step="0.0001" value="1.00">
           </label>
           <label class="control-group">
             <span class="control-label">
@@ -128,28 +130,30 @@
           <div>
             <p class="sub-label">5 座候选枢纽产能利用率与选址决策</p>
             <div class="hub-bars" id="cflp-bars"></div>
-            <div class="formula-block" style="margin-top:14px">min  Z = ∑ Fᵢ yᵢ + ∑∑ (hᵢ + 0.045·dᵢⱼ) xᵢⱼ
-s.t. ∑ᵢ xᵢⱼ = Dⱼ  ｜  ∑ⱼ xᵢⱼ ≤ Uᵢ yᵢ  ｜  dᵢⱼ ≤ Rₘₐₓ</div>
+            <div class="formula-block" style="margin-top:14px">min  Z = ∑ Fᵢ yᵢ + ∑∑ cᵢⱼ xᵢⱼ
+cᵢⱼ = hᵢ + 0.045·dᵢⱼ（保留两位小数）
+∑ᵢ xᵢⱼ = 当前倍数 × Dⱼ，∑ⱼ xᵢⱼ ≤ Uᵢ yᵢ
+dᵢⱼ &gt; Rₘₐₓ 时 xᵢⱼ = 0；xᵢⱼ ≥ 0，yᵢ ∈ {0,1}</div>
           </div>
         </div>
       </div>
 
       <div class="report-figs">
-        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig1_framework.webp" data-cap="图 1-1  “统计预测 + 运筹优化”闭环决策框架">
-          <img src="assets/figures/rep_fig1_framework.webp" alt="统计预测与运筹优化闭环框架" loading="lazy">
-          <figcaption>图 1-1  闭环决策框架（点击放大）</figcaption>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig1_framework.webp" data-cap="货量换算与选址">
+          <img src="assets/figures/rep_fig1_framework.webp" alt="货量由题给收入换算，回归只作地区比较" loading="lazy">
+          <figcaption>回归用于比较收入，不用于预测订单。</figcaption>
         </figure>
-        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig2_stats.webp" data-cap="图 2-1  正态 Q-Q 检验、三区划 ANOVA 与需求排序">
-          <img src="assets/figures/rep_fig2_stats.webp" alt="报告统计三联图" loading="lazy">
-          <figcaption>图 2-1  正态 Q-Q · 区域 ANOVA · 需求排序（点击放大）</figcaption>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig2_stats.webp" data-cap="图 2-1  各地区换算货量">
+          <img src="assets/figures/rep_fig2_stats.webp" alt="基准情景年货量排序" loading="lazy">
+          <figcaption>广东、江苏、浙江三地合计占基准货量的 58.33%。</figcaption>
         </figure>
-        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig3_opt_network.webp" data-cap="图 3-1  基准情景最优 4 枢纽网络与产能利用率">
-          <img src="assets/figures/rep_fig3_opt_network.webp" alt="基准情景枢纽网络与负荷" loading="lazy">
-          <figcaption>图 3-1  基准 4 枢纽流向与产能负荷（点击放大）</figcaption>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig3_opt_network.webp" data-cap="图 3-1  年成本差与开站临界点">
+          <img src="assets/figures/rep_fig3_opt_network.webp" alt="五站减四站的年成本差在增长约 2.35% 时过零" loading="lazy">
+          <figcaption>每吨节约 39.43 元，能否抵掉每年 3,900 万元固定费？</figcaption>
         </figure>
-        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig4_sensitivity.webp" data-cap="图 3-2  12 情景需求 × 半径灵敏度与枢纽演进">
-          <img src="assets/figures/rep_fig4_sensitivity.webp" alt="12 情景灵敏度曲线" loading="lazy">
-          <figcaption>图 3-2  12 情景灵敏度与重庆枢纽跃迁（点击放大）</figcaption>
+        <figure class="fig-thumb" data-zoom="assets/figures/rep_fig4_sensitivity.webp" data-cap="图 3-2  货量增长 15% 时各站处理量">
+          <img src="assets/figures/rep_fig4_sensitivity.webp" alt="重庆只接手本地订单，上海仍满载" loading="lazy">
+          <figcaption>同为增长 15%，五站比最佳四站年省 482.09 万元，均距缩短 16.03%。</figcaption>
         </figure>
       </div>
 
