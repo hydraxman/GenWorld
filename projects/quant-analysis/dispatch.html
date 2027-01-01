@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五座分拨站：重庆要不要开仓？ · GenWorld 物流沙盘</title>
+<meta name="description" content="当一次快递公司的调度员：看十地货量、选仓库、跟着货车算运输费。五关挑战，也可用 84 秒看完开仓故事。">
+<meta name="theme-color" content="#102a2b">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="dispatch.css">
+<header>
+  <a class="brand" href="../../" aria-label="返回 GenWorld 首页">GENWORLD</a>
+  <h1>
+    <svg viewBox="0 0 40 28" width="38" height="27" aria-hidden="true"><path d="M2 3h22v17H2zM24 9h8l6 7v4H24z" fill="#18523e"/><path d="M27 11h4l4 5h-8zM6 8h14v2H6zm0 5h8v2H6z" fill="#f6f5ef"/><g fill="#1c2d29" stroke="#f6f5ef" stroke-width="2"><circle cx="10" cy="21" r="5"/><circle cx="30" cy="21" r="5"/></g></svg>
+    第五座分拨站
+  </h1>
+  <button id="tour" class="primary" disabled>看故事 · 84 秒</button><button id="reset" disabled>重玩</button>
+</header>
+<main hidden>
+  <nav aria-label="推演进度"></nav>
+  <div class="board">
+    <section class="brief" aria-live="polite">
+      <h2 id="title"></h2>
+      <p id="story"></p>
+      <div id="player" hidden>
+        <button id="back" aria-label="上一幕">上一幕</button>
+        <button id="pause">暂停</button>
+        <span id="frame"></span>
+        <button id="forward">下一幕</button>
+      </div>
+    </section>
+    <section class="atlas" aria-label="十地区物流地图">
+      <div class="toolbar">
+        <label>地图看什么 <select id="layer" aria-label="地图着色"></select></label>
+        <span id="legend"></span><button id="motion">暂停货流</button>
+      </div>
+      <svg id="map" viewBox="0 0 760 620" role="img" aria-label="十地区分布与模拟货流，地区可在下方选择" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="grid" width="110" height="130" patternUnits="userSpaceOnUse" x="82" y="106">
+            <path d="M110 0H0V130" stroke="#c6efd8" stroke-opacity=".18" fill="none"/>
+            <path d="M105 0h5v5M0 5V0h5" stroke="#c6efd8" stroke-opacity=".48" fill="none"/>
+          </pattern>
+          <pattern id="waves" width="54" height="32" patternUnits="userSpaceOnUse">
+            <path d="M3 12q5 5 10 0q5 5 10 0M30 28q5 5 10 0q5 5 10 0" stroke="#6db4ab" stroke-opacity=".11" fill="none"/>
+          </pattern>
+          <symbol id="warehouse" viewBox="0 0 30 30">
+            <path d="M1 11L15 2l14 9v17H1Z" stroke="#092627" stroke-width="2" fill="#ffce76"/>
+            <path d="M7 27V14h16v13" fill="#122c2b"/><path stroke="#ffce76" d="M9 17h12M9 21h12"/>
+          </symbol>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#waves)"/>
+        <g id="terrain"></g>
+        <rect width="100%" height="100%" fill="url(#grid)" pointer-events="none"/>
+        <g id="overlay"></g>
+        <g transform="translate(705 52)" pointer-events="none">
+          <text class="key" text-anchor="middle" y="-21">N</text>
+          <circle r="17" fill="none" stroke="#7bada4"/>
+          <path d="M0 -19L-6 12L0 6Z" fill="#f5f8e9"/><path d="M0 -19L6 12L0 6Z" fill="#7bada4"/>
+        </g>
+      </svg>
+      <div class="inspector"><select id="region" aria-label="查看地区"></select><div id="info"></div></div>
+    </section>
+    <section class="desk">
+      <div id="guess" hidden>
+        <b>你猜，哪儿一年要发的货更多？</b>
+        <div><button data-guess="1">上海</button><button data-guess="5">广东</button></div>
+      </div>
+      <div id="controls">
+        <div id="switches">
+          <b>选发货站</b> <small>深绿色表示已开站，再点一次就关闭</small>
+          <div id="hubs" role="group" aria-label="切换开站状态"></div>
+        </div>
+        <div id="volume">
+          <label for="growth">各地的货多了多少？ <output id="growthVal" for="growth"></output></label>
+          <div class="slider"><button data-nudge="-1" aria-label="调低增长率">−</button><input type="range" id="growth" min="0" max="30" step="0.01"><button data-nudge="1" aria-label="调高增长率">+</button></div>
+        </div>
+        <div id="distance">
+          <label for="radius">每条线路最多跑多远？ <output id="radiusVal" for="radius"></output></label>
+          <input type="range" id="radius" min="900" max="1800" step="1">
+        </div>
+      </div>
+      <div id="actions">
+        <button class="primary" id="check">算一算</button><button id="hint">看看最省的开法</button>
+      </div>
+      <p id="result" role="status"></p>
+      <div id="chart"></div>
+      <div class="move"><button id="prev">上一关</button><button id="next"></button></div>
+    </section>
+  </div>
+  <details id="ledger"><summary>翻开账本：十地数据、运费怎么算、31 种开站方案</summary><div id="tables"></div></details>
+  <footer><a href="index.html#report">回到定量分析实验室</a>　2023 年经济数据来自统计练习 4.1。货量、运价、站点费用和容量都是教学假设。地图为局部示意，连线表示货物流向，不代表实际道路或送达时间。轮廓：<a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:50m。</footer>
+</main>
+<p id="loading" role="status">正在装载十地区数据…</p>
+<script type="module" src="src/dispatch.js"></script>
+</html>

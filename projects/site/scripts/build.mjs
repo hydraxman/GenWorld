@@ -86,7 +86,7 @@ export async function buildSite() {
   for (const file of [
     'index.html', 'styles.css', 'README.md',
     ...['app', 'charts', 'content', 'diagrams', 'solvers'].map(name => `src/${name}.js`),
-    'data/quant-data.json',
+    'data/quant-data.json', 'dispatch.html', 'dispatch.css', 'src/dispatch.js', 'data/districts.json',
     ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
       'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),
     ...['opt_fig1_1_prod', 'opt_fig1_2_lp', 'opt_fig2_1c_lp', 'opt_fig2_2_auto',

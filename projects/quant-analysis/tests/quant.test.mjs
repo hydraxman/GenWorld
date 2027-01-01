@@ -39,6 +39,21 @@ test('compare like-for-like annual costs, including the break-even and radius co
   assert.equal(solveCFLP(cfg, 1, 900).byCount[4], undefined);
 });
 
+test('dispatch plays the chosen hubs, even when a cheaper network exists', () => {
+  const cfg = data.report.cflp;
+  const play = (mask, radius = 1500) => solveCFLP(cfg, 1, radius, mask);
+  assert.equal(play(0).feasible, false);
+  assert.equal(play(15, 900).feasible, false);
+  assert.equal(play(31).totalCost.toFixed(2), '79669.30');
+  assert.equal(play(15).x[3][8].toFixed(2), '96.64');
+  assert.equal(play(7).x[2][8].toFixed(2), '96.64');
+  for (const radius of [900, 1500]) {
+    const plans = Array.from({length: 31}, (_, i) => play(i + 1, radius));
+    assert.equal(Math.min(...plans.filter(p => p.feasible).map(p => p.totalCost)),
+      solveCFLP(cfg, 1, radius).totalCost);
+  }
+});
+
 test('Auto LP solver (Problem 2.2) matches HiGHS at baseline and crosses threshold at c3=90', () => {
   const base = solveAutoLP(30);
   assert.ok(Math.abs(base.z - 62400) < 1e-6);

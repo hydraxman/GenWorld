@@ -46,7 +46,7 @@ test('publishes an exact allowlist, with no research media, private files or sou
     'scenes/mars-lab/index.html', 'scenes/mars-lab/v2/index.html',
     ...['index.html', 'styles.css', 'README.md',
       ...['app', 'charts', 'content', 'diagrams', 'solvers'].map(name => `src/${name}.js`),
-      'data/quant-data.json',
+      'data/quant-data.json', 'dispatch.html', 'dispatch.css', 'src/dispatch.js', 'data/districts.json',
       ...['regions_2023', 'food_weights_100', 'city_humidity_1997', 'real_estate_20',
         'tire_wear_anova', 'supermarket_sales', 'hub_distance_matrix'].map(name => `data/${name}.csv`),
       ...['opt_fig1_1_prod', 'opt_fig1_2_lp', 'opt_fig2_1c_lp', 'opt_fig2_2_auto',
@@ -78,6 +78,15 @@ test('every entry opens a distinct route under the repository subpath', async ()
   }
   assert.doesNotMatch(home + preview, /scene\.html\?scene=shunde|data-scene="shunde"/);
   assert.match(await read('scenes/campus/index.html'), /id="view-shunde"/);
+});
+
+test('dispatch is playable from both the catalog and the quantitative analysis lab', async () => {
+  assert.match(await read('index.html'), /class="edition-link" href="scenes\/quant-analysis\/dispatch\.html"/);
+  assert.match(await read('scenes/quant-analysis/index.html'), /href="dispatch\.html"/);
+  const outlines = JSON.parse(await read('scenes/quant-analysis/data/districts.json'));
+  for (const code of ['BJ','SH','TJ','JS','ZJ','GD','FJ','HB','CQ','NM']) {
+    assert.match(outlines[code], /^M[\d., MZ-]+Z$/);
+  }
 });
 
 test('keeps the original Mars lab byte-identical and offers both editions from the same catalog entry', async () => {
@@ -113,7 +122,7 @@ test('all local links and scripts in published HTML resolve', async () => {
     'scenes/knowledge-atlas/index.html', 'scenes/knowledge-atlas/knowledge-prototype.html',
     'scenes/knowledge-atlas/sources.html', 'scenes/mars-rover/index.html', 'scenes/mars-rover/transfer/index.html',
     'scenes/mars-rover/transfer/space/index.html', 'scenes/mars-rover/knowledge/index.html',
-    'scenes/quant-analysis/index.html']) {
+    'scenes/quant-analysis/index.html', 'scenes/quant-analysis/dispatch.html']) {
     const base = new URL(file, 'https://example.test/GenWorld/');
     for (const [, link] of (await read(file)).matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(link, base);

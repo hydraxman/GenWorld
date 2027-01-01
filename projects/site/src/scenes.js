@@ -50,9 +50,10 @@ export const scenes = [
   },
   {
     id: 'quant-analysis', title: '定量分析交互实验室', english: 'QUANTITATIVE ANALYSIS · THU MEM',
-    category: '统计推断 × 运筹优化', description: '从 2023 年十省市宏观统计出发，交互推演物流枢纽混合整数选址，并开源 21 题全解析、Python 源码与原始数据。',
-    detail: '21 题精解 · 8 组实时沙盒 · 开源数据与源码',
+    category: '统计推断 × 运筹优化', description: '重庆的货从武汉发，还是在当地开仓？在地图上调度十地货物，算一算哪种方案省钱。',
+    detail: '21 题精解',
     source: 'scenes/quant-analysis/', number: '09', standalone: true,
+    alternate: { id: 'dispatch', title: '玩物流沙盘', source: 'scenes/quant-analysis/dispatch.html', standalone: true },
   },
 ];
 
