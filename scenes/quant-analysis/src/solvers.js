@@ -102,7 +102,7 @@ function solveTransportMinCost(supply, demand, costMat, allowedMat) {
  * Exact solver for the 5-hub Capacitated Facility Location Problem (MILP).
  * Enumerates all 2^5 - 1 = 31 hub combinations and solves exact continuous transport for each.
  */
-export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat, freightRate = 0.045 }, demandScale = 1.0, maxRadius = 1500) {
+export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat, freightRate = 0.045 }, demandScale = 1.0, maxRadius = 1500, selectedMask = null) {
   const m = hubs.length;
   const n = demand_base.length;
   const D = demand_base.map(d => d * demandScale);
@@ -118,6 +118,7 @@ export function solveCFLP({ hubs, F_hub, U_hub, proc_cost, demand_base, dist_mat
   const totalDemand = D.reduce((a, b) => a + b, 0);
 
   for (let mask = 1; mask < (1 << m); mask++) {
+    if (selectedMask !== null && mask !== selectedMask) continue;
     const y = Array.from({ length: m }, (_, i) => (mask >> i) & 1);
     const supply = y.map((open, i) => (open ? U_hub[i] : 0));
     const fixedCost = y.reduce((acc, open, i) => acc + open * F_hub[i], 0);
